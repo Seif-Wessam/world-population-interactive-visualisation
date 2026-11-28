@@ -1,183 +1,96 @@
-
 # 🌍 Population Dashboard
 
-An interactive Dash and Plotly application for exploring historical World Bank population data, deployed as a containerized web application on AWS Lambda.
+An interactive Dash and Plotly application for exploring historical World Bank population data, designed for containerized deployment on AWS Lambda.
 
-**Status:** The **population globe** is deployed and publicly accessible. An experimental **AI Data Analyst** tab is available in local development only; it is **not** part of the public AWS deployment.
+**Deployment status:** The population dashboard is publicly accessible. This README describes the updated GUI architecture intended for the next deployment. The experimental AI Data Analyst is a local-development feature and is not yet approved for public inference.
 
-### 🚀 Live Application
+## 🚀 Live application
 
-[**Explore the World Population Dashboard**](https://kgywd5fzmf347xiiw2rlz73hm40eiyby.lambda-url.eu-north-1.on.aws/)
+[Explore the World Population Dashboard](https://kgywd5fzmf347xiiw2rlz73hm40eiyby.lambda-url.eu-north-1.on.aws/)
 
-Rotate the globe, select an economy, and explore its historical population trends.
+Rotate the globe, select an economy and explore its historical population trends. The public endpoint may still serve the previous image until the dashboard Lambda is updated.
 
-The application is hosted on AWS Lambda and uses a public HTTPS Function URL. Initial loading may take longer when AWS needs to initialize a new execution environment.
-
-### 🎬 Demo
+### Demo
 
 [](https://github.com/user-attachments/assets/46d89bdf-68b5-4020-8db1-f4d24c757e42)
 
----
-
 ## Features
 
-### Interactive Globe
-
-- Rotatable globe using Plotly's orthographic projection.
-- Logarithmic Viridis colour scale representing population.
-- Hover information showing actual population values and observation years.
-- Geographic selection of individual economies, including territories.
-- World Bank aggregate groups excluded from the globe.
-- Population data displayed for the latest year with sufficient geographic coverage.
-
-### Country Details Panel
-
-Selecting an economy opens a panel displaying:
-
-- Economy name.
-- Latest available population.
-- Observation year.
-- Historical population time-series chart.
-
-Selecting another economy updates the panel.
-
-The clear-selection feature resets the panel and allows the same economy to be selected again.
-
-The callback updates the details panel without replacing the globe figure. A stable `uirevision` helps preserve the map's interaction state across updates.
-
-### Responsive Interface
-
-Custom CSS provides:
-
-- Side-by-side globe and details panels on desktop.
-- Stacked layout for smaller screens.
-- Consistent typography, spacing, and chart containers.
-
----
-
-## Local AI Data Analyst — experimental
-
-The locally run Dash application includes an **AI Data Analyst** tab alongside the population globe. It connects through `dash_app/agent/callbacks.py` to `agentic_framework.main.answer_question()`; the backend uses Qwen, World Bank Data360 MCP and guarded DuckDB SQL.
-
-Currently the tab accepts a natural-language question and displays the resulting **data table**, generated SQL and indicator selections/metadata. It has input validation, safe public-facing error messages and offline pytest tests for layout, rendering and callbacks. **It does not yet produce a grounded natural-language answer or automatically select charts for arbitrary query results.**
-
-The agent is **not deployed**. The existing public Lambda image and endpoint still serve only the population dashboard. The local callback uses a synchronous adapter to an asynchronous backend and must not be exposed as an unrestricted public request path; bounded jobs, authentication, limits and cost monitoring are required before protected deployment.
-
-To use this local feature, install both dashboard and agent dependencies, configure Hugging Face credentials in your ignored local environment, and explicitly enable inference:
-
-```powershell
-python -m pip install -r dash_app/requirements.txt
-python -m pip install -r agentic_framework/requirements.txt
-$env:AGENT_UI_LIVE = "1"
-$env:AGENT_SKIP_S3 = "1"
-python -m dash_app.app
-```
-
-By default, `AGENT_UI_LIVE` is disabled to avoid accidental paid inference. The local agent tab requires `AGENT_SKIP_S3=1` to avoid S3 writes. The existing population globe still requires its normal S3 read access.
-
-Run the offline agent GUI tests with:
-
-```powershell
-python -m pytest dash_app/agent/tests/test_agent_gui.py -v
-```
-
-The existing GUI tests cover component structure and callback behavior, not live provider reliability or end-to-end browser behavior.
-
----
+- Interactive orthographic globe with a logarithmic Viridis population colour scale.
+- Latest year selected dynamically according to geographic coverage.
+- Hover information showing original population values and observation years.
+- Individual economies, including territories; aggregate groups are excluded.
+- Country details panel showing the latest available population and historical time series.
+- Clear and reselect functionality without replacing the globe during country selection.
+- Responsive desktop and mobile layouts.
+- Progressive initialization: the GUI can be served before population data is retrieved.
+- Loading feedback, visible retrieval errors and a retry mechanism.
+- Process-local caching to avoid repeated S3 downloads on cache hits.
 
 ## Architecture
 
-The application separates data ingestion, cloud storage, and interactive visualization.
+The application separates ingestion, persistence, application initialization, data retrieval and visualization. The ingestion and dashboard Lambdas are independent AWS functions.
 
 ```mermaid
 flowchart TD
-    API["World Bank API"]
-    ING["Data Ingestion Lambda"]
-    S3[("Amazon S3")]
-
-    GH["GitHub Repository"]
-    GHA["GitHub Actions"]
-    ECR[("Amazon ECR")]
-
-    LF["Dashboard Lambda"]
-    LWA["Lambda Web Adapter"]
-    GUN["Gunicorn"]
-    DASH["Dash / Flask Application"]
-    URL["Public HTTPS Function URL"]
-    USER["User Browser"]
-
-    API --> ING
-    ING --> S3
-
-    GH --> GHA
-    GHA -->|Build and push image| ECR
-    ECR -->|Container image| LF
-
-    S3 -->|Load at startup| DASH
-
-    USER <-->|HTTPS| URL
+    API[World Bank API] --> ING[Ingestion Lambda]
+    ING --> S3[(Amazon S3)]
+    GH[GitHub repository] --> CI[GitHub Actions]
+    CI -->|Build and publish| ECR[(Amazon ECR)]
+    ECR -->|Container image| LF[Dashboard Lambda]
+    USER[Browser] <-->|HTTPS| URL[Lambda Function URL]
     URL <--> LF
-    LF <--> LWA
-    LWA <--> GUN
-    GUN <--> DASH
+    LF <--> LWA[Lambda Web Adapter]
+    LWA <--> GUN[Gunicorn]
+    GUN <--> DASH[Dash / Flask]
+    DASH --> CACHE[Process-local population cache]
+    CACHE <-->|S3 retrieval on cache miss| S3
 ```
 
-The ingestion and dashboard Lambdas are separate AWS functions with different responsibilities.
-
-### Data Pipeline
+### Data pipeline
 
 1. The ingestion Lambda retrieves World Bank population observations.
 2. Records are enriched using country metadata.
-3. The resulting JSON dataset is stored in Amazon S3.
-4. The dashboard loads the dataset from S3 during application initialization.
-5. pandas prepares the data for visualization and filtering.
+3. The resulting JSON dataset is persisted in S3.
+4. The dashboard retrieves the dataset on demand, rather than during application initialization.
+5. pandas prepares the data for visualization and country-level filtering.
 
-For ingestion implementation details, see [the ingestion guide](../ingestion/README.md).
+The ingestion pipeline and S3 storage format are unchanged by the GUI performance refactoring. See the [ingestion guide](../ingestion/README.md) for implementation details.
 
-### Application Deployment
+### Application startup and GUI workflow
 
-1. GitHub Actions executes the project's CI workflow.
-2. The dashboard Docker image is built using `dash_app/Dockerfile`.
-3. GitHub Actions authenticates to AWS using OIDC.
-4. The built image is pushed to Amazon ECR.
-5. The AWS Lambda dashboard function references the published ECR image.
-6. Lambda starts or reuses a containerized execution environment when invoked.
-7. Lambda Web Adapter forwards HTTP requests to Gunicorn.
-8. Gunicorn serves the Flask application underlying Dash.
-9. Dash processes Python callbacks and returns results to the browser.
+Previously, the application loaded the full population dataset and constructed the populated globe before Gunicorn could serve the Dash application. The revised architecture removes these operations from the application startup path.
 
-The public HTTPS endpoint is associated with the dashboard Lambda function.
+```mermaid
+flowchart TD
+    A[Start Python application] --> B[Import essential dependencies]
+    B --> C[Construct Dash layout and register callbacks]
+    C --> D[Serve initial interface with empty globe]
+    D --> E[One-time interval triggers globe callback]
+    E --> L[Show loading feedback]
+    L --> F{Population data cached?}
+    F -->|Yes| H[Reuse prepared DataFrame]
+    F -->|No| G[Retrieve JSON from S3 and prepare DataFrame]
+    G -->|Success| I[Cache prepared DataFrame]
+    I --> H
+    G -->|Retrieval failure| J[Log exception and show error panel]
+    J -->|User clicks Retry| L
+    H --> K[Select latest eligible year and construct globe]
+    K --> M[Return populated globe and year badge]
+    M --> N[User explores countries]
+```
 
-**Important:** Building and publishing dashboard images is automated. Updating the dashboard Lambda to use a newly built image is currently a separate, manual deployment step.
+The initial layout contains an empty globe, a year placeholder, the country details panel and the controls required for loading and recovery. The `dcc.Interval` component triggers the initial retrieval once per mount. The same initialization callback handles explicit retries.
 
----
+This design reduces the critical path to server readiness. It does not eliminate Lambda cold starts, and the browser still needs to download and execute Dash and Plotly.js assets. The populated globe remains dependent on successful data retrieval and rendering.
 
-## Client-Side and Server-Side Processing
+### Lazy imports
 
-The application uses both browser-side interactions and server-side Python callbacks.
+Where possible, data-processing dependencies are imported inside the functions that require them rather than at module level. This defers unnecessary dependency initialization until population retrieval or visualization is requested.
 
-### Client-Side
+Python reuses imported modules through `sys.modules`; the full import cost is normally incurred only once per process. Lazy imports defer work rather than eliminate it.
 
-Plotly.js handles interactions such as rotating the globe directly in the browser.
-
-These operations do not necessarily require additional Lambda invocations.
-
-### Server-Side
-
-When an economy is selected:
-
-1. The browser sends a Dash callback request.
-2. The Lambda Function URL receives the HTTPS request.
-3. Lambda Web Adapter forwards it to Gunicorn.
-4. Dash executes the corresponding Python callback.
-5. The callback filters the in-memory pandas DataFrame.
-6. The updated chart and country information are returned to the browser.
-
-Country selection does not require new World Bank API requests or S3 downloads.
-
----
-
-## Data Handling
+## Data handling and caching
 
 The population dataset is retrieved from:
 
@@ -185,211 +98,297 @@ The population dataset is retrieved from:
 s3://webgis-population-app/data/enriched_population_data.json
 ```
 
-At application startup:
+The data layer exposes `get_population_data()`, which initializes the S3 client, retrieves the JSON dataset, constructs a pandas DataFrame and normalizes observation years on the first successful call.
 
-1. Boto3 retrieves the dataset.
-2. Records are converted into a pandas DataFrame.
-3. Observation years are converted to integers.
-4. Aggregate records are excluded from individual-economy views.
-5. The latest year containing valid population observations for more than 200 economies is selected.
-6. The initial globe figure is generated.
+### Process-local cache
 
-### In-Memory Data
+`functools.lru_cache(maxsize=1)` retains the prepared population DataFrame in memory. Subsequent callbacks in the same Python process can reuse it without downloading the dataset again.
 
-The dataset is loaded once per Python application process.
+- A cache miss triggers retrieval and preparation.
+- A cache hit returns the existing prepared DataFrame.
+- Exceptions are not cached, so a failed retrieval can be retried.
+- Separate Lambda execution environments and worker processes do not share the cache.
+- Concurrent initial cache misses may cause duplicate retrievals.
+- Updating the S3 object does not automatically invalidate an existing cache.
 
-Subsequent server-side callbacks reuse the DataFrame rather than repeatedly querying S3.
+New execution environments retrieve the latest available dataset on their first data request. Warm environments may continue serving an earlier snapshot. A cache-refresh strategy remains a planned improvement.
 
-Each independently initialized Lambda execution environment maintains its own application memory.
+### Map preparation
 
-**Current limitation:** Updating the dataset in S3 does not automatically refresh an already running application process.
+`prepare_map_data()` selects individual economies with non-null population observations and non-empty ISO3 codes. ISO3 codes are normalized for map use. The latest observation year with valid data for more than 200 distinct economies is selected dynamically.
 
-Newly initialized environments load the latest available dataset, while warm environments may continue serving an older snapshot.
+The map uses a base-10 logarithmic population transformation for colour mapping. Hover information retains the original population values. Missing observations are not replaced with zero.
 
----
+### Historical population data
 
-## Map and Chart Behaviour
+When a country is selected, the callback obtains the prepared population dataset through the same cached retrieval function, filters the selected economy and orders its observations chronologically.
 
-### Globe
+The latest available observation for a particular economy can differ from the map year. Both are labelled independently. Unknown economies or unavailable histories are handled with an appropriate message.
 
-The globe uses the latest year meeting the geographic coverage threshold.
+## Client-side and server-side processing
 
-Only individual economies with valid population values and non-empty ISO3 codes are included in the data used to construct the globe.
+Plotly.js handles browser-side rendering, globe rotation and hover interactions. These interactions do not normally require Python callbacks.
 
-Population values are transformed using a base-10 logarithm for colour mapping.
+Initial globe population, retries, country selection and selection clearing use server-side Dash callbacks. A request travels through the Lambda Function URL, Lambda Web Adapter and Gunicorn to the Dash/Flask application. Dash returns the updated component properties to the browser.
 
-The colour scale displays population magnitudes, while hover information shows the original values.
+Country selection updates the details panel without replacing the globe figure. Stable `uirevision` helps preserve interaction state across figure updates. Clearing a selection resets the details panel and `clickData`, allowing the same country to be selected again.
 
-Missing population observations are not replaced with zero.
+## Loading, error handling and recovery
 
-### Historical Population Chart
+The GUI explicitly represents the lifecycle of population retrieval:
 
-The details panel displays the selected economy's historical population observations in chronological order.
+| State | Interface behaviour |
+| --- | --- |
+| Initial | Empty globe and map-year placeholder |
+| Loading | Loading indicator and retrieval status |
+| Success | Populated globe, updated map year and hidden error panel |
+| Failure | Existing globe preserved; visible error message and retry control |
+| Retry | Retrieval attempted again; retry control temporarily disabled |
 
-The most recent available observation may differ from the year represented on the globe. Both are labelled accordingly.
+`dcc.Loading` provides component-specific loading feedback. The callback's `running` argument controls transient properties such as the retry button's disabled state, its label and the retrieval status message. Ordinary callback return values are delivered after execution completes.
 
-Missing values remain missing rather than being interpreted as zero.
+S3 retrieval failures are translated into `PopulationDataLoadError`, preserving the original exception through exception chaining. Callbacks handle expected retrieval failures, log technical details and return safe user-facing feedback rather than allowing an unhandled exception to crash the request.
 
-If no usable history is available, the details panel displays an appropriate message.
+The country-history callback also handles retrieval failures because it may execute in a different Lambda environment with an empty cache.
 
----
+A successful retry hides the error panel and populates the globe. Unexpected programming errors and data-validation or visualization failures require separate handling; the current retrieval exception handler is not a universal error handler.
 
-## Technology Stack
+## Performance engineering
+
+### Methodology
+
+The application was instrumented using `time.perf_counter()` to measure dependency imports, S3 client initialization, request overhead, payload transfer, JSON deserialization, DataFrame construction, data preparation and globe construction.
+
+Python's import profiler was used to investigate the dependency tree:
+
+```powershell
+python -X importtime -m dash_app.app 2> import_profile.txt
+```
+
+Minimal Dash applications were benchmarked independently to establish a framework baseline. Each minimal configuration was executed three times and the median recorded.
+
+### Original initialization breakdown
+
+| Operation | First local measurement |
+| --- | ---: |
+| Python imports | 3.747 s |
+| S3 client initialization | 0.214 s |
+| S3 request | 0.795 s |
+| S3 payload download | 1.070 s |
+| JSON deserialization | 0.040 s |
+| DataFrame construction | 0.039 s |
+| Data preparation | 0.012 s |
+| Populated globe construction | 0.882 s |
+| Remaining initialization | 1.164 s |
+| **Total initialization** | **7.963 s** |
+
+The JSON payload was 2,532,761 bytes (approximately 2.53 MB). Imports, network retrieval and globe construction were more significant than JSON parsing and DataFrame preparation.
+
+Selected cumulative import timings from a separate profiling run were approximately 1.510 s for Dash, 0.646 s for pandas and 0.509 s for Boto3. Cumulative import timings can overlap and should not be added together indiscriminately.
+
+### Optimization decisions
+
+- Defer unnecessary imports until the relevant functionality is invoked.
+- Remove S3 retrieval and populated globe construction from module-level initialization.
+- Construct the initial interface without population data.
+- Trigger retrieval through a browser-initiated callback.
+- Cache successful data retrieval within the Python process.
+- Preserve the existing ingestion pipeline and complete historical dataset.
+
+A separate latest-year S3 snapshot was considered but deferred: local transformation costs were small, and the potential network savings have not yet been measured in the deployed AWS environment.
+
+### Local benchmark results
+
+| Configuration | Initialization time |
+| --- | ---: |
+| Minimal Dash application (median of three runs) | 2.053 s |
+| Minimal Dash with empty figure (median of three runs) | 2.114 s |
+| Original application — run 1 | 7.963 s |
+| Original application — run 2 | 6.209 s |
+| Refactored application — run 1 | 3.499 s |
+| Refactored application — run 2 | 3.313 s |
+| Refactored application — run 3 | 3.122 s |
+
+The observed refactored initialization times were approximately 3.1–3.5 seconds, compared with 6.2–8.0 seconds originally. The fastest observed refactored run was approximately 61% shorter than the first original run.
+
+**Measurement scope:** These are local Python initialization measurements, not controlled end-to-end browser benchmarks or deployed Lambda cold-start results. The original two runs occurred with the development reloader enabled; subsequent runs used debug mode off. The deferred population callback must still execute before the globe is populated. Repeat controlled measurements and deployed cold/warm measurements are needed to quantify production performance.
+
+### Resilience observation
+
+During local testing, expired AWS credentials caused population retrieval to fail. After decoupling, the HTML, layout and callback dependencies were served successfully despite the retrieval failure. Once the expected exception was handled, the globe callback returned HTTP 200 instead of an unhandled HTTP 500. This demonstrates improved startup fault isolation; browser-level loading, error visibility and recovery should also be verified.
+
+## Technology stack
 
 | Component | Technology |
 | --- | --- |
-| Programming language | Python 3.13 |
+| Language | Python 3.13 |
 | Data processing | pandas, NumPy |
-| Interactive dashboard | Dash |
-| Visualization | Plotly |
+| Dashboard | Dash / Flask |
+| Visualization | Plotly / Plotly.js |
+| Cache | functools.lru_cache |
 | Cloud storage | Amazon S3 |
-| Web server | Gunicorn |
+| Production web server | Gunicorn |
 | Containerization | Docker |
 | Container registry | Amazon ECR |
-| Serverless deployment | AWS Lambda |
+| Serverless hosting | AWS Lambda |
 | HTTP integration | AWS Lambda Web Adapter |
-| CI / Image publishing | GitHub Actions |
+| CI and image publishing | GitHub Actions |
 | Cloud authentication | GitHub OIDC and AWS IAM |
 | Testing | pytest |
-| Logging | Amazon CloudWatch |
+| Monitoring | Amazon CloudWatch |
 
----
+## Repository structure
 
-## Repository Files
-
-| File | Responsibility |
+| Path | Responsibility |
 | --- | --- |
-| `app.py` | S3 loading, data preparation and application initialization |
-| `data.py` | S3 reading, year conversion and data filtering |
-| `layout.py` | Dash layout and interface components |
-| `ui.py` | Globe and historical chart construction |
-| `callbacks.py` | Country selection and clear-selection callbacks |
-| `agent/layout.py`, `agent/callbacks.py` | Local agent question input, result rendering and agent backend adapter |
-| `agent/tests/` | Offline tests for the local agent GUI |
-| `assets/style.css` | Styling and responsive layouts |
-| `requirements.txt` | Application and production dependencies |
-| `Dockerfile` | Production container image configuration |
-| `tests/` | Dashboard tests |
+| `app.py` | Independent Dash initialization, layout assembly and callback registration |
+| `data.py` | Lazy S3 retrieval, caching, year normalization, map preparation and country filtering |
+| `layout.py` | Initial GUI, loading indicators, status messages and retry/error controls |
+| `ui.py` | Empty globe, populated globe and historical chart specifications |
+| `callbacks.py` | Deferred globe initialization, retry, country selection and retrieval error handling |
+| `agent/agent_layout.py` | Experimental local AI Data Analyst interface |
+| `agent/agent_callbacks.py` | Experimental agent callback and backend adapter |
+| `agent/tests/` | Offline agent GUI tests |
+| `assets/style.css` | Dashboard styling and responsive layouts |
+| `assets/agent_style.css` | Experimental agent styling |
+| `requirements.txt` | Dashboard dependencies |
+| `Dockerfile` | Production container configuration |
+| `tests/` | Dashboard unit and regression tests |
 | `eda/` | Exploratory analysis notebook |
 
-The deployment workflow is located at:
+The image publishing workflow is located at `.github/workflows/deploy_dashapp.yml`.
 
-```text
-.github/workflows/deploy_dashapp.yml
-```
+## Running locally
 
----
-
-## Running Locally
-
-Use Python 3.13.
-
-From the repository root, install the dependencies:
+Use Python 3.13. From the repository root:
 
 ```powershell
 python -m pip install -r requirements-dev.txt -r dash_app/requirements.txt
 ```
 
-Ensure AWS credentials are configured with permission to read the dataset in S3.
-
-If using a named AWS profile:
+Configure AWS credentials with permission to read the S3 dataset. If using a named profile:
 
 ```powershell
 $env:AWS_PROFILE = "your-profile-name"
 ```
 
-Start the dashboard:
+Verify the active AWS identity:
+
+```powershell
+aws sts get-caller-identity
+```
+
+If your AWS login session has expired, reauthenticate using the command appropriate to your credential configuration (for example, `aws login` for the login-based profile used during development).
+
+Start the application:
 
 ```powershell
 python -m dash_app.app
 ```
 
-Open:
+Open `http://127.0.0.1:8050/`.
 
-```text
-http://127.0.0.1:8050
+The local entry point uses the Dash development server with debug mode disabled for startup measurements. Production uses Gunicorn. The GUI can initialize without valid S3 credentials, but successful population retrieval requires authorized access.
+
+## Testing
+
+Run the dashboard tests from the repository root:
+
+```powershell
+python -m pytest dash_app/tests -q
 ```
 
-The local entry point runs Dash in development mode.
+Run the complete repository test suite:
 
-The production deployment uses Gunicorn instead.
-
----
-
-## Docker Configuration
-
-The production image uses `python:3.13-slim`.
-
-It includes:
-
-- Python application dependencies.
-- Dashboard source code and CSS assets.
-- AWS Lambda Web Adapter.
-- Gunicorn as the production web server.
-
-Gunicorn listens on port `8080`.
-
-The Lambda Web Adapter forwards incoming Lambda requests to the application server running on that port.
-
-The production application is exposed through:
-
-```python
-server = app.server
+```powershell
+python -m pytest -q
 ```
 
-Gunicorn loads the application using:
+The dashboard test strategy covers:
 
-```text
-dash_app.app:server
+- Successful and failed S3 reads, year conversion and economy filtering.
+- Chronological historical observations and missing values.
+- Globe construction, logarithmic population values and Viridis colour scale.
+- Empty globe and independent layout initialization.
+- Callback registration without data retrieval.
+- Successful globe initialization, retrieval failure and retry outcomes.
+- Cache reuse and failure behaviour.
+- Country selection, clearing and repeated selection.
+- Initial visibility and presence of error, status and loading components.
+
+Tests use mocked data retrieval where appropriate to avoid depending on AWS availability. Tests that previously passed a DataFrame into callback registration are adapted to the lazy retrieval interface; callback selection should use its output identity rather than registration order.
+
+### Browser and deployment checks
+
+Python unit tests cannot establish actual browser rendering or transient loading states. Before release, verify:
+
+1. GUI appears independently of successful S3 retrieval.
+2. Loading status and spinner appear during a sufficiently slow request.
+3. Failed retrieval displays an error and allows retry.
+4. Retry is temporarily disabled while retrieval runs.
+5. Successful retry populates the globe and hides the error.
+6. Rotation, country selection, history chart and clearing work correctly.
+7. Responsive layout remains usable.
+8. The public Lambda URL serves the intended image and does not expose unrestricted AI inference.
+
+## Experimental AI Data Analyst — local development
+
+The experimental AI Data Analyst tab connects to the `agentic_framework` backend, which uses Qwen, World Bank Data360 MCP, SQL validation and DuckDB for analytical queries.
+
+The agent is developed and tested separately from the population dashboard. The public dashboard release must not enable unrestricted paid inference. The agent's full capabilities and deployment readiness should be documented against the corresponding agent implementation, rather than inferred from the dashboard GUI.
+
+For local experimentation, install the additional dependencies and explicitly enable live inference:
+
+```powershell
+python -m pip install -r agentic_framework/requirements.txt
+$env:AGENT_UI_LIVE = "1"
+$env:AGENT_SKIP_S3 = "1"
+python -m dash_app.app
 ```
 
-The Docker image can be built from the repository root using:
+Configure the Hugging Face token through the project's ignored local environment. Do not commit credentials. By default, live inference is disabled. The local agent configuration uses `AGENT_SKIP_S3=1` to avoid agent-related S3 writes.
+
+Run offline agent GUI tests:
+
+```powershell
+python -m pytest dash_app/agent/tests/test_agent_gui.py -v
+```
+
+Protected deployment requires validated container dependencies, secure secret retrieval, server-side access controls, request and execution limits, provider connectivity checks and cost monitoring. Hiding a tab alone is not an access-control mechanism.
+
+## Docker configuration
+
+The production image uses `python:3.13-slim` and includes dashboard dependencies, source code, CSS assets, Gunicorn and AWS Lambda Web Adapter.
+
+Gunicorn listens on port `8080`. The adapter forwards incoming Lambda requests to the application server. Gunicorn loads the Flask server exposed by Dash through `dash_app.app:server`.
+
+Build locally from the repository root if required:
 
 ```powershell
 docker build -f dash_app/Dockerfile -t population-dashboard .
 ```
 
-Docker Desktop is not required for the GitHub Actions deployment because the image is built on a GitHub-hosted runner.
+Docker Desktop is not required for the GitHub Actions build, which runs on a hosted runner.
 
----
+## AWS deployment
 
-## AWS Deployment
+### Build and publish
 
-### Current Status
+The existing GitHub Actions dashboard workflow is manually triggered from `main`. It runs CI, authenticates to AWS using OIDC, builds the `linux/amd64` Docker image, publishes it to ECR with a unique tag and records the image URI in the workflow summary.
 
-| Component | Status |
-| --- | --- |
-| Production Dockerfile | Implemented |
-| Gunicorn configuration | Implemented |
-| Lambda Web Adapter | Implemented |
-| Dashboard ECR repository | Created |
-| GitHub Actions image build | Implemented |
-| GitHub OIDC authentication | Implemented |
-| Dashboard Lambda function | Deployed |
-| Lambda execution role | Configured |
-| S3 read permissions | Configured |
-| Public HTTPS Function URL | Configured |
-| Automatic Lambda image update after build | Pending |
+Image publishing and Lambda deployment are separate operations. Publishing a new image does not automatically update the running dashboard function.
 
-### Building and Publishing an Image
+### Update the dashboard Lambda
 
-The GitHub Actions dashboard workflow is manually triggered from `main`.
+After tests pass and the intended production feature configuration is verified, copy the new ECR image URI from the workflow summary. Record the currently deployed image URI for rollback before updating.
 
-It performs the following operations:
-
-1. Run CI.
-2. Authenticate to AWS through OIDC.
-3. Build the Docker image for `linux/amd64`.
-4. Push the image to Amazon ECR.
-5. Record the image URI in the workflow summary.
-
-Each image receives a uniquely generated tag.
-
-### Updating the Dashboard Lambda
-
-After a successful image build, copy the new ECR image URI from the GitHub Actions workflow summary.
-
-Then update the Lambda function using the AWS CLI:
+```powershell
+aws lambda get-function `
+  --function-name population-dashboard `
+  --region eu-north-1 `
+  --query 'Code.ResolvedImageUri' `
+  --output text
+```
 
 ```powershell
 $imageUri = "<NEW_ECR_IMAGE_URI>"
@@ -398,159 +397,81 @@ aws lambda update-function-code `
   --function-name population-dashboard `
   --image-uri $imageUri `
   --region eu-north-1
-```
 
-Wait for the deployment to finish:
-
-```powershell
 aws lambda wait function-updated-v2 `
   --function-name population-dashboard `
   --region eu-north-1
 ```
 
-Finally, verify the application using its public HTTPS URL.
+Verify the public HTTPS endpoint and inspect CloudWatch logs. If rollback is required, repeat the update using the previously recorded image URI.
 
-### AWS Permissions
+### AWS permissions
 
-Two IAM roles serve different purposes:
+The GitHub deployment role permits OIDC-authenticated image publishing to ECR. The dashboard Lambda execution role permits the application to read the required S3 object and write CloudWatch logs.
 
-**GitHub deployment role**
+The browser does not require AWS credentials or direct S3 access. Production uses the Lambda execution role rather than a developer's local AWS login session. Credentials must not be embedded in source code or Docker images.
 
-Allows GitHub Actions to authenticate with AWS and push Docker images to ECR.
+## Monitoring and costs
 
-**Dashboard Lambda execution role**
+AWS Lambda provides on-demand execution suitable for intermittent portfolio traffic. Trade-offs include cold starts, invocation timeouts, concurrency limits and independent execution-environment caches.
 
-Allows the running application to access its required AWS resources, including:
+CloudWatch provides logs, invocation duration, error and memory information. Use Lambda REPORT entries and browser network/performance recordings to distinguish infrastructure initialization, backend callbacks and frontend rendering. Measure cold and warm requests separately; repeated browser refreshes alone do not guarantee cold starts.
 
-- Reading the population dataset from S3.
-- Writing application logs to CloudWatch.
+A monthly AWS budget and billing alerts can help monitor spending, but alerts do not enforce a hard cost limit.
 
-The browser does not need AWS credentials or direct access to the S3 bucket.
+## Known limitations
 
-Credentials must not be embedded in application code or Docker images.
-
----
-
-## Testing
-
-From the repository root:
-
-```powershell
-python -m pytest -q
-```
-
-To run only the dashboard tests:
-
-```powershell
-python -m pytest dash_app/tests -q
-```
-
-The tests cover:
-
-- Successful and failed S3 reads.
-- Year conversion and invalid-year handling.
-- Economy filtering.
-- Chronological ordering.
-- Globe data and logarithmic population values.
-- Historical chart generation.
-- Country selection and clearing.
-- Missing or unknown selections.
-- Initial chart state.
-- Viridis colour scale preservation.
-
-### Manual Browser Testing
-
-Automated Python tests do not guarantee correct browser rendering.
-
-The following interactions require manual verification:
-
-1. Globe initialization and rotation.
-2. Economy selection.
-3. Country details panel updates.
-4. Clearing and repeating selections.
-5. Historical chart layout.
-6. Browser resizing and responsive layout.
-7. Public Lambda URL accessibility.
-
----
-
-## Monitoring and Costs
-
-The application uses AWS Lambda for on-demand execution rather than maintaining an always-running EC2 server.
-
-This is suitable for a portfolio application with intermittent traffic.
-
-The main tradeoffs include:
-
-- Cold-start latency.
-- Lambda invocation timeouts.
-- Concurrency limits.
-- Repeated startup work across separate execution environments.
-
-AWS CloudWatch provides invocation logs, errors, duration and memory usage metrics.
-
-A monthly AWS budget and billing notifications can help monitor spending, but budget alerts do not enforce a hard spending limit.
-
----
-
-## Known Limitations
-
-- The dataset is not automatically refreshed within an existing Python application process.
-- Separate Lambda environments may temporarily serve different data snapshots.
-- Startup requires access to the S3 dataset.
-- AWS configuration values are currently defined in Python.
-- No multi-economy comparison feature.
-- No interactive map-year selector.
-- Browser-side rotation and resizing still require testing.
-- The orthographic globe may collapse during extreme vertical rotation; resetting the rotation restores the view.
+- Process-local caches are not automatically refreshed when ingestion updates S3.
+- Separate execution environments may temporarily serve different data snapshots.
+- Concurrent cache misses can duplicate retrieval work.
+- Lambda cold starts and initial browser asset loading remain possible.
+- The populated globe still requires successful data retrieval and processing.
+- Retrieval error handling does not cover every possible malformed dataset or visualization failure.
+- AWS population storage configuration is currently defined in Python.
+- No multi-economy comparison or interactive map-year selector.
+- Browser rotation and responsive behaviour need broader automated coverage; extreme vertical globe rotation may require resetting the view.
 - No comprehensive Great Expectations validation suite yet.
-- Dashboard Lambda image updates are not yet fully automated.
+- Lambda image updates are not yet fully automated.
+- Public AI inference is not yet approved for deployment.
 
----
+## Planned improvements
 
-## Planned Improvements
+### Data engineering
 
-### Data Engineering
+- [ ] Broader data-quality validation.
+- [ ] Scheduled ingestion and dataset freshness metadata.
+- [ ] Cache invalidation and refresh strategy.
+- [ ] Preserve the last successful dataset if refresh fails.
+- [ ] Evaluate a separate map snapshot if deployed measurements justify it.
 
-- [ ] Add broader data-quality validation.
-- [ ] Implement scheduled data ingestion.
-- [ ] Introduce metadata for dataset freshness.
-- [ ] Add a cache-refresh strategy for updated S3 datasets.
-- [ ] Preserve the last successfully loaded dataset if refresh fails.
+### Dashboard and deployment
 
-### Deployment and Application
+- [x] Profile startup and dependency imports locally.
+- [x] Decouple GUI initialization from population retrieval.
+- [x] Introduce lazy loading and process-local caching.
+- [x] Add callback-level loading, failure and retry logic.
+- [ ] Complete browser-level recovery and loading-state verification.
+- [ ] Benchmark deployed cold/warm and end-to-end browser performance.
+- [ ] Automate Lambda image updates.
+- [ ] Expand automated browser and responsive-layout tests.
+- [ ] Investigate extreme globe-rotation behaviour.
 
-- [ ] Automate dashboard Lambda image updates in GitHub Actions.
-- [ ] Improve cold-start performance.
-- [ ] Investigate the Plotly globe-rotation issue.
-- [ ] Improve responsive behaviour across devices.
-- [ ] Add automated browser interaction tests.
+### Agentic analytics
 
-### Agentic Analytics — local prototype and roadmap
+- [ ] Configure production secret management and validate provider connectivity.
+- [ ] Validate deployed analytical answers and evidence traceability.
+- [ ] Introduce bounded execution, authentication, request limits and cost controls.
+- [ ] Deploy the agent as a protected, validated feature.
 
-- [x] Add a local Dash AI Data Analyst tab connected to the existing `agentic_framework` backend.
-- [x] Display SQL results as a table with selected indicator metadata; test callbacks offline.
-- [ ] Return grounded natural-language answers from the actual SQL results.
-- [ ] Add deterministic Plotly visualization selection for supported result shapes.
-- [ ] Introduce bounded background execution and server-enforced access controls.
-- [ ] Deploy a protected, limited-access agent service. The public globe remains independent until then.
-
----
-
-## Data Source
+## Data source
 
 Population observations are retrieved from the World Bank:
 
-[SP.POP.TOTL — Population, total](https://data.worldbank.org/indicator/SP.POP.TOTL)
+- [SP.POP.TOTL — Population, total](https://data.worldbank.org/indicator/SP.POP.TOTL)
+- [World Bank Indicators API documentation](https://datahelpdesk.worldbank.org/knowledgebase/topics/125589-developer-information)
 
-[World Bank Indicators API documentation](https://datahelpdesk.worldbank.org/knowledgebase/topics/125589-developer-information)
+World Bank economies include territories as well as sovereign countries. Aggregate groups are retained in the source dataset but excluded from individual-economy visualizations. Refer to the World Bank's applicable attribution and usage terms when redistributing data.
 
-World Bank economies include territories as well as sovereign countries. Aggregate groups are retained in the source dataset but excluded from individual-economy visualizations.
-
-Please refer to the World Bank's applicable attribution and usage terms when redistributing data.
-
----
-
-## Project Repository
+## Project repository
 
 [World Population Interactive Visualisation](https://github.com/Seif-Wessam/world-population-interactive-visualisation)
