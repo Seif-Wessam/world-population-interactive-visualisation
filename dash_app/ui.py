@@ -1,9 +1,44 @@
-import numpy as np
-import plotly.express as px
+def create_empty_globe():
+    """create an empty globe at application startup for faster processing"""
+    return {
+        "data": [
+            {
+                "type": "scattergeo",
+                "lat": [],
+                "lon": [],
+                "showlegend": False,
+            }
+        ],
+        "layout": {
+            "geo": {
+                "projection": {
+                    "type": "orthographic",
+                },
+                "showland": True,
+                "landcolor": "#e8e8ee",
+                "showocean": True,
+                "oceancolor": "#f7f8fb",
+                "showcountries": True,
+                "countrycolor": "white",
+                "bgcolor": "white",
+            },
+            "paper_bgcolor": "white",
+            "margin": {
+                "l": 95,
+                "r": 15,
+                "t": 25,
+                "b": 25,
+            },
+            "autosize": True,
+            "uirevision": "population-globe",
+        },
+    }
 
 
 def create_population_globe(map_records, year):
     """Create a population globe from records for one year."""
+    import numpy as np
+    import plotly.express as px
     map_data = map_records.copy()
 
     map_data["country_iso3"] = (
@@ -89,6 +124,7 @@ def create_population_globe(map_records, year):
 
 def create_population_history_chart(history):
     """Create a population history chart for one economy."""
+    import plotly.express as px
     country_name = history["country"].iloc[0]
 
     fig = px.line(

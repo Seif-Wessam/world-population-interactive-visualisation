@@ -1,5 +1,5 @@
 from dash import dcc, html
-import plotly.graph_objects as go
+from dash_app.ui import create_empty_globe
 
 
 EMPTY_MESSAGE = (
@@ -9,6 +9,7 @@ EMPTY_MESSAGE = (
 
 def empty_history_figure():
     """Keep the chart mounted even before a country is selected."""
+    from plotly import graph_objects as go
     fig = go.Figure()
 
     fig.update_layout(
@@ -34,9 +35,15 @@ def empty_history_figure():
     return fig
 
 
-def create_layout(globe, year):
+def create_layout():
     return html.Main(
         [
+            dcc.Interval(
+                id="initial-load",
+                interval=100,
+                n_intervals=0,
+                max_intervals=1,
+            ),
             html.Header(
                 [
                     html.Div(
@@ -53,7 +60,8 @@ def create_layout(globe, year):
                         ]
                     ),
                     html.Span(
-                        f"Map year · {year}",
+                        "Loading map year...",
+                        id="map-year",
                         className="year-badge",
                     ),
                 ],
@@ -75,19 +83,53 @@ def create_layout(globe, year):
                                 ],
                                 className="panel-heading",
                             ),
+                            #for error handling in the ui
                             html.Div(
-                                dcc.Graph(
-                                    id="population-globe",
-                                    figure=globe,
-                                    responsive=True,
-                                    style={"height": "100%", "width": "100%"},
-                                    config={
-                                        "displayModeBar": False,
-                                        "scrollZoom": False,
-                                    },
+                                [
+                                    html.Strong("Population data unavailable"),
+                                    html.P(
+                                        "We couldn't retrieve population data. "
+                                        "Please try again."
+                                    ),
+                                    html.Button(
+                                        "Retry",
+                                        id="retry-population",
+                                        n_clicks=0,
+                                    ),
+                                ],
+                                id="population-error",
+                                className="population-error",
+                                style={"display": "none"},
+                                role="alert",
+                            ),
+                            html.Div(
+                                dcc.Loading(
+                                    id="globe-loading",
+                                    type="circle",
+                                    color="#440154",
+                                    delay_show=200,
+                                    children=dcc.Graph(
+                                        id="population-globe",
+                                        figure=create_empty_globe(),
+                                        responsive=True,
+                                        style={"height": "100%", "width": "100%"},
+                                        config={
+                                            "displayModeBar": False,
+                                            "scrollZoom": False,
+                                        },
+                                    ),
                                 ),
                                 className="map-viewport",
                             ),
+                            #communicate the retreival retrial
+                            html.Div(
+                                id="population-status",
+                                children="Waiting for population data...",
+                                className="population-status",
+                                role="status",
+                                **{"aria-live": "polite"},
+                            ),
+                                
                             html.P(
                                 "Population uses a logarithmic Viridis scale. "
                                 "Hover for exact values; grey areas have "
