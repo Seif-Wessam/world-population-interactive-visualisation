@@ -1,10 +1,11 @@
-
-
+import json
+from types import SimpleNamespace
+from unittest.mock import Mock
 
 import pytest
 
 from agentic_framework import llm_client
-import json
+
 
 POP = {
     "metric": "total population",
@@ -21,57 +22,122 @@ LIFE = {
 }
 
 
+def supported(requirements):
+    """Construct a valid supported decision."""
+    return {
+        "status": "supported",
+        "requirements": requirements,
+        "relevant_question_part": None,
+    }
+
+
 def respond(monkeypatch, payload):
+    """Replace the actual model entry point."""
+    completion = Mock(
+        return_value=SimpleNamespace(
+            choices=[
+                SimpleNamespace(
+                    message=SimpleNamespace(content=payload)
+                )
+            ]
+        )
+    )
+
     monkeypatch.setattr(
         llm_client,
-        "get_model_response",
-        lambda prompt: payload,
+        "create_completion",
+        completion,
     )
+
+    return completion
 
 
 def test_decompose_one_indicator(monkeypatch):
-    respond(monkeypatch, json.dumps([POP]))
+    expected = supported([POP])
+    respond(monkeypatch, json.dumps(expected))
 
-    assert llm_client.decompose_question(
+    actual = llm_client.decompose_question(
         "Egypt's population from 2000 to 2023"
-    ) == [POP]
+    )
+
+    assert actual == expected
 
 
 def test_decompose_two_indicators(monkeypatch):
-    respond(monkeypatch, json.dumps([POP, LIFE]))
+    expected = supported([POP, LIFE])
+    respond(monkeypatch, json.dumps(expected))
 
-    assert llm_client.decompose_question(
-        "Compare Egypt's population and life expectancy"
-    ) == [POP, LIFE]
+    actual = llm_client.decompose_question(
+        "Compare Egypt's population and life expectancy "
+        "from 2000 to 2023"
+    )
+
+    assert actual == expected
 
 
 def test_decompose_removes_duplicates(monkeypatch):
-    respond(monkeypatch, json.dumps([POP, POP]))
+    respond(monkeypatch, json.dumps(supported([POP, POP])))
 
-    assert llm_client.decompose_question(
-        "Population change in Egypt"
-    ) == [POP]
+    actual = llm_client.decompose_question(
+        "Population change in Egypt from 2000 to 2023"
+    )
+
+    assert actual == supported([POP])
 
 
 @pytest.mark.parametrize(
-    "payload",
+    "payload,error",
     [
-        "{}",
-        "not json",
-        "[]",
-        json.dumps([{"metric": "population"}]),
-        json.dumps([{**POP, "country_code": "Egypt"}]),
-        json.dumps([{**POP, "start_year": 2025,
-                     "end_year": 2020}]),
-        json.dumps([{**POP, "start_year": True}]),
-        json.dumps([{**POP, "metric": ""}]),
-        json.dumps([POP] * 6),
+        (
+            "{}",
+            "Expected status, requirements, and relevant_question_part",
+        ),
+        (
+            "not json",
+            "Invalid decomposition response",
+        ),
+        (
+            "[]",
+            "Expected status, requirements, and relevant_question_part",
+        ),
+        (
+            json.dumps(supported([{"metric": "population"}])),
+            "Invalid country code",
+        ),
+        (
+            json.dumps(supported([
+                {**POP, "country_code": "Egypt"}
+            ])),
+            "Invalid country code",
+        ),
+        (
+            json.dumps(supported([
+                {**POP, "start_year": 2025, "end_year": 2020}
+            ])),
+            "Invalid year range",
+        ),
+        (
+            json.dumps(supported([
+                {**POP, "start_year": True}
+            ])),
+            "Invalid year range",
+        ),
+        (
+            json.dumps(supported([
+                {**POP, "metric": ""}
+            ])),
+            "Missing measurement description",
+        ),
+        (
+            json.dumps(supported([POP] * 6)),
+            "Expected between 1 and 5 measurements",
+        ),
     ],
 )
-def test_invalid_decompositions(monkeypatch, payload):
+def test_invalid_decompositions(monkeypatch, payload, error):
     respond(monkeypatch, payload)
 
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match=error):
         llm_client.decompose_question("Example question")
 
 
@@ -86,30 +152,36 @@ def test_decomposition_preserves_qualifier(monkeypatch):
         "end_year": 2023,
     }
 
-    respond(monkeypatch, json.dumps([qualified]))
+    respond(
+        monkeypatch,
+        json.dumps(supported([qualified])),
+    )
 
     result = llm_client.decompose_question(
         "Swiss modeled ILO unemployment, 2010-2023"
     )
 
-    assert result[0]["metric"] == qualified["metric"]
+    assert result["requirements"][0]["metric"] == qualified["metric"]
 
 
 def test_decomposition_uses_original_question(monkeypatch):
-    captured = {}
-
-    def fake_model(prompt):
-        captured["prompt"] = prompt
-        return json.dumps([POP])
-
-    monkeypatch.setattr(
-        llm_client,
-        "get_model_response",
-        fake_model,
+    completion = respond(
+        monkeypatch,
+        json.dumps(supported([POP])),
     )
 
     question = "Egypt's total population between 2000 and 2023"
 
     llm_client.decompose_question(question)
 
-    assert question in captured["prompt"]
+    completion.assert_called_once()
+
+    messages = completion.call_args.kwargs["messages"]
+    user_messages = [
+        message for message in messages
+        if message["role"] == "user"
+    ]
+
+    assert user_messages == [
+        {"role": "user", "content": question}
+    ]

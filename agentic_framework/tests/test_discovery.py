@@ -251,16 +251,10 @@ def test_rejects_changed_year_range_then_recovers(monkeypatch):
 
 
 def test_two_requirements_trigger_two_discoveries(monkeypatch):
-    monkeypatch.setattr(
-        discovery,
-        "decompose_question",
-        lambda question: [POP, LIFE],
-    )
-
     calls = []
 
     async def fake_single(client, requirement, question):
-        calls.append(requirement["metric"])
+        calls.append((requirement, question))
 
         indicator_id = (
             "WB_WDI_SP_POP_TOTL"
@@ -280,28 +274,30 @@ def test_two_requirements_trigger_two_discoveries(monkeypatch):
     )
 
     result = asyncio.run(
-        discovery.discover_indicators(None, QUESTION)
+        discovery.discover_indicators(
+            client=None,
+            question=QUESTION,
+            requirements=[POP, LIFE],
+        )
     )
 
+    assert calls == [
+        (POP, QUESTION),
+        (LIFE, QUESTION),
+    ]
     assert len(result) == 2
-    assert calls == [POP["metric"], LIFE["metric"]]
-    assert len({
+    assert {
         item["indicator_id"] for item in result
-    }) == 2
+    } == {
+        "WB_WDI_SP_POP_TOTL",
+        "WB_WDI_SP_DYN_LE00_IN",
+    }
 
 
 def test_duplicate_datasets_are_not_selected_twice(monkeypatch):
-    monkeypatch.setattr(
-        discovery,
-        "decompose_question",
-        lambda question: [POP, POP],
-    )
-
     async def fake_single(client, requirement, question):
         return {
-            **selection(
-                requirement, "WB_WDI_SP_POP_TOTL"
-            ),
+            **selection(requirement, "WB_WDI_SP_POP_TOTL"),
             "metric": requirement["metric"],
         }
 
@@ -312,11 +308,16 @@ def test_duplicate_datasets_are_not_selected_twice(monkeypatch):
     )
 
     result = asyncio.run(
-        discovery.discover_indicators(None, QUESTION)
+        discovery.discover_indicators(
+            client=None,
+            question=QUESTION,
+            requirements=[POP, POP],
+        )
     )
 
     assert len(result) == 1
-
+    assert result[0]["indicator_id"] == "WB_WDI_SP_POP_TOTL"
+    
 
 def test_unexpected_mcp_error_propagates(monkeypatch):
     install_responses(monkeypatch, [

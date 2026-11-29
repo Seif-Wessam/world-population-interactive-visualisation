@@ -410,10 +410,9 @@ async def discover_single_indicator(
 async def discover_indicators(
     client: Client,
     question: str,
+    requirements: list[dict],
 ) -> list[dict]:
     """Discover one validated indicator for each required measurement."""
-
-    requirements = decompose_question(question)
 
     selections = []
     seen = set()

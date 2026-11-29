@@ -1,7 +1,7 @@
 
 import asyncio
 from types import SimpleNamespace
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, Mock
 
 import pandas as pd
 import pytest
@@ -68,10 +68,48 @@ class FakeMCPClient:
 def configure_pipeline(monkeypatch, selections):
     monkeypatch.setenv("AGENT_SKIP_S3", "1")
 
-    # No network connections are permitted in these tests.
     monkeypatch.setattr(main, "Client", FakeMCPClient)
 
-    async def fake_discovery(client, question):
+    # Decomposition is tested separately.
+    # These tests exercise retrieval, combination, and SQL execution.
+    requirements = [
+        {
+            key: selected[key]
+            for key in (
+                "metric",
+                "country_code",
+                "start_year",
+                "end_year",
+            )
+        }
+        for selected in selections
+    ]
+
+    monkeypatch.setattr(
+        main,
+        "decompose_question",
+        Mock(return_value={
+            "status": "supported",
+            "requirements": requirements,
+            "relevant_question_part": None,
+        }),
+    )
+
+    async def fake_discovery(client, question, requirements):
+        expected = [
+            {
+                key: selected[key]
+                for key in (
+                    "metric",
+                    "country_code",
+                    "start_year",
+                    "end_year",
+                )
+            }
+            for selected in selections
+        ]
+
+        assert requirements == expected
         return selections
 
     retrieval = AsyncMock(
@@ -82,18 +120,20 @@ def configure_pipeline(monkeypatch, selections):
     )
 
     monkeypatch.setattr(
-        main, "discover_indicators", fake_discovery
+        main,
+        "discover_indicators",
+        fake_discovery,
     )
     monkeypatch.setattr(
-        main, "retrieve_dataset", retrieval
+        main,
+        "retrieve_dataset",
+        retrieval,
     )
 
     monkeypatch.setattr(
         main,
         "normalize_observations",
-        lambda raw, indicator_id: observations(
-            raw["selection"]
-        ),
+        lambda raw, indicator_id: observations(raw["selection"]),
     )
     monkeypatch.setattr(
         main,
@@ -104,18 +144,26 @@ def configure_pipeline(monkeypatch, selections):
     monkeypatch.setattr(
         main,
         "generate_sql",
-        lambda question, schema, selections: (
-            """
+        Mock(return_value="""
             SELECT year, indicator_id, value
             FROM observations
             ORDER BY year, indicator_id
             LIMIT 1000
-            """
-        ),
+        """),
+    )
+
+    # Keep the real analysis loop and DuckDB execution.
+    # Replace only its model decision with a fixed final answer.
+    monkeypatch.setattr(
+        main,
+        "choose_action",
+        Mock(return_value={
+            "kind": "answer",
+            "answer": "The requested indicator series are available.",
+        }),
     )
 
     return retrieval
-
 
 def test_single_indicator_still_works(monkeypatch):
     retrieval = configure_pipeline(
@@ -166,9 +214,7 @@ def test_two_indicators_combined(monkeypatch):
 
 
 def test_second_retrieval_failure_stops_pipeline(monkeypatch):
-    retrieval = configure_pipeline(
-        monkeypatch, [POP, LIFE]
-    )
+    configure_pipeline(monkeypatch, [POP, LIFE])
 
     calls = 0
 
@@ -185,18 +231,13 @@ def test_second_retrieval_failure_stops_pipeline(monkeypatch):
         )
 
     monkeypatch.setattr(
-        main, "retrieve_dataset", failing_retrieval
+        main,
+        "retrieve_dataset",
+        failing_retrieval,
     )
 
-    sql_generator = AsyncMock()
-
-    # Use a normal mock here because generate_sql is synchronous.
-    from unittest.mock import Mock
     sql_generator = Mock()
-
-    monkeypatch.setattr(
-        main, "generate_sql", sql_generator
-    )
+    monkeypatch.setattr(main, "generate_sql", sql_generator)
 
     with pytest.raises(
         RuntimeError,
@@ -206,7 +247,8 @@ def test_second_retrieval_failure_stops_pipeline(monkeypatch):
 
     assert calls == 2
     sql_generator.assert_not_called()
-
+    main.choose_action.assert_not_called()
+    
 
 def test_combined_data_preserves_indicator_identity(monkeypatch):
     configure_pipeline(monkeypatch, [POP, LIFE])

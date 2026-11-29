@@ -1,7 +1,9 @@
 import asyncio
 import json
 
-from agentic_framework import main
+from types import SimpleNamespace
+from unittest.mock import Mock
+
 from agentic_framework import llm_client
 from agentic_framework.sql_guard import validate_sql
 from agentic_framework import discovery
@@ -28,43 +30,61 @@ REQUIREMENTS = [
 ]
 
 
-def test_decomposition_two_measurements(monkeypatch):
+def supported(requirements):
+    return {
+        "status": "supported",
+        "requirements": requirements,
+        "relevant_question_part": None,
+    }
+
+
+def respond(monkeypatch, decision):
+    completion = Mock(
+        return_value=SimpleNamespace(
+            choices=[
+                SimpleNamespace(
+                    message=SimpleNamespace(
+                        content=json.dumps(decision)
+                    )
+                )
+            ]
+        )
+    )
+
     monkeypatch.setattr(
         llm_client,
-        "get_model_response",
-        lambda prompt: json.dumps(REQUIREMENTS),
+        "create_completion",
+        completion,
+    )
+
+    return completion
+
+
+def test_decomposition_two_measurements(monkeypatch):
+    expected = supported(REQUIREMENTS)
+    respond(monkeypatch, expected)
+
+    actual = llm_client.decompose_question(QUESTION)
+
+    assert actual == expected
+
+
+def test_decomposition_removes_duplicates(monkeypatch):
+    respond(
+        monkeypatch,
+        supported([REQUIREMENTS[0], REQUIREMENTS[0]]),
     )
 
     actual = llm_client.decompose_question(QUESTION)
 
-    assert actual == REQUIREMENTS
-
-
-def test_decomposition_removes_duplicates(monkeypatch):
-    monkeypatch.setattr(
-        llm_client,
-        "get_model_response",
-        lambda prompt: json.dumps(
-            [REQUIREMENTS[0], REQUIREMENTS[0]]
-        ),
-    )
-
-    assert llm_client.decompose_question(QUESTION) == [
-        REQUIREMENTS[0]
-    ]
+    assert actual == supported([REQUIREMENTS[0]])
 
 
 def test_discovery_processes_both_requirements(monkeypatch):
-    monkeypatch.setattr(
-        discovery,
-        "decompose_question",
-        lambda question: REQUIREMENTS,
-    )
-
     calls = []
 
     async def fake_discover(client, requirement, question):
-        calls.append(requirement["metric"])
+        calls.append((requirement, question))
 
         indicator = (
             "WB_WDI_SP_POP_TOTL"
@@ -88,11 +108,17 @@ def test_discovery_processes_both_requirements(monkeypatch):
         discovery.discover_indicators(
             client=None,
             question=QUESTION,
+            requirements=REQUIREMENTS,
         )
     )
 
+    assert calls == [
+        (requirement, QUESTION)
+        for requirement in REQUIREMENTS
+    ]
+
     assert len(selections) == 2
-    assert len(calls) == 2
+
     assert {
         item["indicator_id"] for item in selections
     } == {

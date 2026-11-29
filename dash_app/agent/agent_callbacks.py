@@ -6,6 +6,7 @@ import os
 import pandas as pd
 from dash import Input, Output, State, dash_table, html
 from dash.exceptions import PreventUpdate
+from agentic_framework.llm_client import QuestionScopeError
 
 
 def run_agent(question: str) -> dict:
@@ -171,7 +172,7 @@ def register_agent_callbacks(app):
         if os.getenv("AGENT_UI_LIVE") != "1":
             return message_result(
                 "Live analysis is disabled. "
-                "Set AGENT_UI_LIVE=1 to enable local inference."
+                "Set AGENT_UI_LIVE=1 to enable AI analysis."
             )
 
         # Require explicit no-write configuration.
@@ -183,6 +184,8 @@ def register_agent_callbacks(app):
         try:
             outcome = run_agent(question)
             return render_analysis(outcome)
+        except QuestionScopeError as exc:
+            return message_result(str(exc))
 
         except Exception:
             app.logger.exception("Agent analysis failed")

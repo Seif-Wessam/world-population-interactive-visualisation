@@ -23,7 +23,9 @@ from mcp import Client
 
 from agentic_framework.llm_client import (
     generate_sql,
-    choose_action
+    choose_action,
+    decompose_question,
+    QuestionScopeError,
 )
 
 from agentic_framework.mcp_client import (
@@ -182,10 +184,26 @@ async def _answer_question(question: str) -> dict:
     s3_prefixes = []
 
     # Stage 1: Decompose and discover.
+    decision = decompose_question(question)
+    print("[SCOPE DECISION]", decision, flush=True)
+
+    if decision["status"] in {"out_of_scope", "needs_clarification"}:
+        raise QuestionScopeError(decision["status"])
+
+    requirements = decision["requirements"]
+
+    #give the model only the relevant_question_part if a partially_supported question
+    analysis_question = (
+        decision["relevant_question_part"]
+        if decision["status"] == "partially_supported"
+        else question
+    )
+
     async with Client(MCP_URL) as client:
         selections = await discover_indicators(
             client,
-            question,
+            analysis_question,
+            requirements,
         )
 
         print("Selected datasets:", selections)
@@ -287,7 +305,7 @@ async def _answer_question(question: str) -> dict:
 
         # Stage 6: Generate one SQL query for the complete question.
         sql = generate_sql(
-            question,
+            analysis_question,
             schema,
             selections,
         )
@@ -298,7 +316,7 @@ async def _answer_question(question: str) -> dict:
         # Stage 7: Validate and execute.
         metadata = indicators.to_dict("records")
         analysis = run_analysis_loop(
-            question=question,
+            question=analysis_question,
             con=con,
             schema=schema,
             metadata=metadata,
