@@ -13,7 +13,7 @@ concurrency:
 
 env:
   AWS_REGION: eu-north-1
-  ECR_REGISTRY: 411145869013.dkr.ecr.eu-north-1.amazonaws.com
+  ECR_REGISTRY: ${{ vars.AWS_ECR_REGISTRY }}
   ECR_REPOSITORY: population-dashboard
   IMAGE_TAG: gha-${{ github.run_id }}-${{ github.run_attempt }}
 
