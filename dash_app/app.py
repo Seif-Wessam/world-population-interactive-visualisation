@@ -2,17 +2,18 @@ from time import perf_counter
 
 startup_start = perf_counter()
 
+import os
+
 from dash import Dash, dcc, html
 
 from dash_app.callbacks import register_callbacks
 from dash_app.layout import create_layout
 
-from dash_app.agent.agent_callbacks import (
-    register_agent_callbacks,
+
+ENABLE_AI_ANALYST = (
+    os.getenv("ENABLE_AI_ANALYST", "0") == "1"
 )
-from dash_app.agent.agent_layout import (
-    create_agent_layout,
-)
+
 
 print(
     f"[PERF] Imports: "
@@ -29,32 +30,56 @@ app = Dash(
 server = app.server
 
 
+tabs = [
+    dcc.Tab(
+        label="Population Globe",
+        value="globe",
+        children=create_layout(),
+    ),
+]
+
+
+if ENABLE_AI_ANALYST:
+
+    from dash_app.agent.agent_callbacks import (
+        register_agent_callbacks,
+    )
+
+    from dash_app.agent.agent_layout import (
+        create_agent_layout,
+    )
+
+    tabs.append(
+        dcc.Tab(
+            label="AI Data Analyst",
+            value="agent",
+            children=html.Main(
+                create_agent_layout(),
+                className="explorer-shell",
+            ),
+        )
+    )
+
+
 app.layout = html.Div([
     dcc.Tabs(
         id="application-tabs",
         value="globe",
-        children=[
-            dcc.Tab(
-                label="Population Globe",
-                value="globe",
-                children=create_layout(),
-            ),
-            dcc.Tab(
-                label="AI Data Analyst",
-                value="agent",
-                children=html.Main(
-                    create_agent_layout(),
-                    className="explorer-shell",
-                ),
-            ),
-        ],
+        children=tabs,
     ),
 ])
 
 
 register_callbacks(app)
-register_agent_callbacks(app)
 
+if ENABLE_AI_ANALYST:
+    register_agent_callbacks(app)
+
+
+print(
+    f"[CONFIG] AI Analyst enabled: {ENABLE_AI_ANALYST}",
+    flush=True,
+)
 
 print(
     f"[PERF] Total application initialization: "

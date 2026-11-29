@@ -343,6 +343,7 @@ For local experimentation, install the additional dependencies and explicitly en
 python -m pip install -r agentic_framework/requirements.txt
 $env:AGENT_UI_LIVE = "1"
 $env:AGENT_SKIP_S3 = "1"
+$env:ENABLE_AI_ANALYST = "1"
 python -m dash_app.app
 ```
 
