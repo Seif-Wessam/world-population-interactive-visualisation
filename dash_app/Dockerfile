@@ -22,6 +22,7 @@ RUN python -m pip install --no-cache-dir -r requirements.txt
 
 # Includes the Python modules and assets/style.css.
 COPY dash_app/ ./dash_app/
+COPY agentic_framework/*.py ./agentic_framework/
 
 EXPOSE 8080
 
