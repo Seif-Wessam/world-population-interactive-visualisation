@@ -33,9 +33,6 @@ def selection(requirement, indicator_id):
     return {
         "database_id": "WB_WDI",
         "indicator_id": indicator_id,
-        "country_code": requirement["country_code"],
-        "start_year": requirement["start_year"],
-        "end_year": requirement["end_year"],
     }
 
 
@@ -186,17 +183,20 @@ def test_search_recovers_after_no_matches(monkeypatch):
     assert mcp.await_count == 2
 
 
-def test_rejects_unseen_indicator_then_recovers(monkeypatch):
+def test_rejects_model_scope_fields_then_recovers(monkeypatch):
     expected = selection(POP, "WB_WDI_SP_POP_TOTL")
 
-    invented = {
+    # The model must not return scope fields at all.
+    extra_fields = {
         **expected,
-        "indicator_id": "WB_WDI_FAKE",
+        "country_code": "EGY",
+        "start_year": 2000,
+        "end_year": 2020,
     }
 
     install_responses(monkeypatch, [
         completion(tool_calls=[search_call("population")]),
-        completion(content=json.dumps(invented)),
+        completion(content=json.dumps(extra_fields)),
         completion(content=json.dumps(expected)),
     ])
 
@@ -214,7 +214,10 @@ def test_rejects_unseen_indicator_then_recovers(monkeypatch):
         )
     )
 
-    assert result["indicator_id"] == expected["indicator_id"]
+    assert result == {
+        **POP,
+        **expected,
+    }
 
 
 def test_rejects_changed_year_range_then_recovers(monkeypatch):
@@ -263,8 +266,8 @@ def test_two_requirements_trigger_two_discoveries(monkeypatch):
         )
 
         return {
-            **selection(requirement, indicator_id),
-            "metric": requirement["metric"],
+            **requirement,
+            **selection(requirement, indicator_id)
         }
 
     monkeypatch.setattr(
@@ -297,8 +300,8 @@ def test_two_requirements_trigger_two_discoveries(monkeypatch):
 def test_duplicate_datasets_are_not_selected_twice(monkeypatch):
     async def fake_single(client, requirement, question):
         return {
+            **requirement,
             **selection(requirement, "WB_WDI_SP_POP_TOTL"),
-            "metric": requirement["metric"],
         }
 
     monkeypatch.setattr(
@@ -317,7 +320,7 @@ def test_duplicate_datasets_are_not_selected_twice(monkeypatch):
 
     assert len(result) == 1
     assert result[0]["indicator_id"] == "WB_WDI_SP_POP_TOTL"
-    
+
 
 def test_unexpected_mcp_error_propagates(monkeypatch):
     install_responses(monkeypatch, [
@@ -340,3 +343,44 @@ def test_unexpected_mcp_error_propagates(monkeypatch):
                 fake_client(), POP, QUESTION
             )
         )
+
+
+def test_endpoint_scope_is_preserved_from_requirement(monkeypatch):
+    requirement = {
+        **POP,
+        "start_year": 2000,
+        "end_year": 2000,
+    }
+
+    expected_pair = selection(
+        requirement,
+        "WB_WDI_SP_POP_TOTL",
+    )
+
+    install_responses(monkeypatch, [
+        completion(tool_calls=[search_call("population")]),
+        completion(content=json.dumps(expected_pair)),
+    ])
+
+    monkeypatch.setattr(
+        discovery,
+        "call_data360_tool",
+        AsyncMock(return_value=search_result(
+            expected_pair["indicator_id"]
+        )),
+    )
+
+    result = asyncio.run(
+        discovery.discover_single_indicator(
+            fake_client(),
+            requirement,
+            QUESTION,  # Overall question still mentions 2000–2023.
+        )
+    )
+
+    assert result == {
+        **requirement,
+        **expected_pair,
+    }
+    assert result["start_year"] == 2000
+    assert result["end_year"] == 2000

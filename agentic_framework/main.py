@@ -333,6 +333,8 @@ async def _answer_question(question: str) -> dict:
             "metadata": indicators.to_dict("records"),
             "s3_prefixes": s3_prefixes,
             **analysis,
+            "scope_status": decision["status"],
+           "analysis_question": analysis_question,
         }
 
     finally:

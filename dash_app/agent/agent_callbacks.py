@@ -76,6 +76,60 @@ def render_result(outcome: dict):
     return summary, table, outcome.get("sql") or "", metadata
 
 
+def render_scope_notice(outcome):
+    """Explain which part of a mixed request was processed."""
+    if outcome.get("scope_status") != "partially_supported":
+        return None
+
+    question = outcome.get("analysis_question")
+
+    if not isinstance(question, str) or not question.strip():
+        raise ValueError(
+            "Partial results require a nonempty analysis_question."
+        )
+
+    return html.Div(
+        [
+            html.Strong(
+                "Only the World Bank data portion of your "
+                "request was processed."
+            ),
+            html.P("Question used for this analysis:"),
+            html.Blockquote(
+                question.strip(),
+                className="agent-scope-question",
+            ),
+        ],
+        id="agent-scope-notice",
+        className="agent-alert agent-alert--info",
+        role="status",
+    )
+
+
+def render_scope_error(error):
+    """Present an expected scope stop with a clear heading."""
+    titles = {
+        "out_of_scope": "Question outside this app's scope",
+        "needs_clarification": "Please add more details",
+        "invalid_decision": "Question could not be validated",
+    }
+
+    variant = (
+        "warning"
+        if error.status == "needs_clarification"
+        else "error"
+    )
+
+    return html.Div(
+        [
+            html.Strong(titles[error.status]),
+            html.P(str(error)),
+        ],
+        className=f"agent-alert agent-alert--{variant}",
+        role="alert",
+    )
+
+
 def render_analysis(outcome: dict):
     """Display workflow status, answer, and preserved query results."""
     labels = {
@@ -140,6 +194,10 @@ def render_analysis(outcome: dict):
 
     content.extend([summary, table])
 
+    scope_notice = render_scope_notice(outcome)
+    if scope_notice is not None:
+        content.insert(0, scope_notice)
+
     return html.Div(content), sql, metadata
 
 def register_agent_callbacks(app):
@@ -192,16 +250,5 @@ def register_agent_callbacks(app):
             return message_result(
                 "Analysis failed. Check the server logs for details."
             )
-
-        return (
-            html.Div([
-                html.P(
-                    "Analysis complete.",
-                    className="agent-status-success",
-                ),
-                summary,
-                table,
-            ]),
-            sql,
-            metadata,
-        )
+        except QuestionScopeError as exc:
+            return render_scope_error(exc), "", None

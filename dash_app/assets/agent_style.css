@@ -39,3 +39,45 @@
     padding: 14px; 
     border-radius: 8px; 
     font-size: 12px; }
+.agent-alert {
+    margin: 16px 0;
+    padding: 14px 18px;
+    border: 1px solid;
+    border-left-width: 4px;
+    border-radius: 8px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.agent-alert strong {
+    display: block;
+}
+
+.agent-alert p {
+    margin: 8px 0 0;
+}
+
+.agent-alert--info {
+    color: #1e3a8a;
+    background: #eff6ff;
+    border-color: #93c5fd;
+}
+
+.agent-alert--warning {
+    color: #78350f;
+    background: #fffbeb;
+    border-color: #fbbf24;
+}
+
+.agent-alert--error {
+    color: #991b1b;
+    background: #fef2f2;
+    border-color: #f87171;
+}
+
+.agent-scope-question {
+    margin: 8px 0 0;
+    padding-left: 12px;
+    border-left: 2px solid currentColor;
+    white-space: pre-wrap;
+}

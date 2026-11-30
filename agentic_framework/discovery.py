@@ -20,7 +20,7 @@ import os
 
 
 def parse_model_json(content: str) -> dict:
-    """Parse the structured indicator selection returned by Qwen."""
+    """Validate the indicator pair selected by the model."""
 
     if not content or not content.strip():
         raise ValueError("Qwen returned an empty selection.")
@@ -37,22 +37,15 @@ def parse_model_json(content: str) -> dict:
     if not isinstance(result, dict):
         raise ValueError("Expected a JSON object from Qwen.")
 
-    required = {
-        "database_id",
-        "indicator_id",
-        "country_code",
-        "start_year",
-        "end_year",
-    }
+    required = {"database_id", "indicator_id"}
 
-    if not required.issubset(result):
+    if set(result) != required:
         raise ValueError(
-            f"Missing selection fields: {required - set(result)}"
+            "Expected exactly database_id and indicator_id."
         )
 
     database_id = result["database_id"]
     indicator_id = result["indicator_id"]
-    country_code = result["country_code"]
 
     if not isinstance(database_id, str) or not re.fullmatch(
         r"[A-Za-z0-9_]+", database_id
@@ -64,23 +57,10 @@ def parse_model_json(content: str) -> dict:
     ):
         raise ValueError("Invalid indicator identifier.")
 
-    if not isinstance(country_code, str) or not re.fullmatch(
-        r"[A-Z]{3}", country_code
-    ):
-        raise ValueError("Expected a three-letter country code.")
-
-    for field in ("start_year", "end_year"):
-        if type(result[field]) is not int:
-            raise ValueError(f"{field} must be an integer.")
-
-    if not (
-        1960 <= result["start_year"]
-        <= result["end_year"]
-        <= 2100
-    ):
-        raise ValueError("Invalid year range.")
-
-    return {key: result[key] for key in required}
+    return {
+        "database_id": database_id,
+        "indicator_id": indicator_id,
+    }
 
 
 
@@ -123,10 +103,14 @@ async def discover_single_indicator(
                 "an indicator. Choose the indicator matching the "
                 "specific required measurement, including its "
                 "definition, unit and qualifiers. "
-                "Return ONLY a JSON object with keys "
-                "database_id, indicator_id, country_code, "
-                "start_year, end_year. "
-                "Preserve the required country and year range. "
+                "Use the supplied country and years to assess "
+                "suitability when coverage information is available. "
+                "The specific requirement defines the retrieval scope; "
+                "the overall question is context only. "
+                "Return ONLY a JSON object containing exactly "
+                "database_id and indicator_id. "
+                "Do not return country_code, start_year, end_year, "
+                "or metric: Python supplies those from the requirement. "
                 "Never invent indicator identifiers. "
                 "Do not include Markdown."
             ),
@@ -198,10 +182,10 @@ async def discover_single_indicator(
                 messages.append({
                     "role": "user",
                     "content": (
-                        "Your final response was not a valid "
-                        "selection JSON. Return the required JSON "
-                        "object using an indicator from the "
-                        "previous MCP search results."
+                        "Your final response was not valid selection JSON. "
+                        "Return exactly database_id and indicator_id, "
+                        "using a pair from the previous MCP search results. "
+                        "Do not include country, years, metric, or other fields."
                     ),
                 })
                 continue
@@ -234,43 +218,16 @@ async def discover_single_indicator(
                 })
                 continue
 
-            # 2. Verify Qwen preserved the required scope.
-            mismatched_fields = [
-                field
-                for field in (
-                    "country_code",
-                    "start_year",
-                    "end_year",
-                )
-                if selection[field] != requirement[field]
-            ]
-
-            if mismatched_fields:
-                trace("invalid_selection_scope", {
-                    "fields": mismatched_fields,
-                    "selection": selection,
-                    "requirement": requirement,
-                })
-
-                messages.append({
-                    "role": "assistant",
-                    "content": message.content or "",
-                })
-                messages.append({
-                    "role": "user",
-                    "content": (
-                        "Your selection changed the required scope. "
-                        f"Mismatched fields: {mismatched_fields}. "
-                        "Preserve the country and requested years. "
-                        "If the selected indicator does not cover "
-                        "the requested period, search for another "
-                        "suitable indicator."
-                    ),
-                })
-                continue
-
-            # 3. Both checks passed: accept the selection.
-            selection["metric"] = requirement["metric"]
+            # The indicator pair has passed validation.
+            # Copy the previously validated scope from the requirement.
+            selection = {
+                "database_id": selection["database_id"],
+                "indicator_id": selection["indicator_id"],
+                "country_code": requirement["country_code"],
+                "start_year": requirement["start_year"],
+                "end_year": requirement["end_year"],
+                "metric": requirement["metric"],
+            }
 
             trace("selection_accepted", selection)
             return selection

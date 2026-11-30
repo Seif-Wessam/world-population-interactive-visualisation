@@ -168,6 +168,24 @@ For supported and partially_supported:
 - Do not include derived calculations as separate measurements
   when they can be calculated from the underlying indicators.
 
+Unrelated parts may be excluded. 
+Relevant but incomplete parts must trigger clarification, not be silently removed.
+
+User: Compare France's gdp in 2000 and 2023.
+Also, what is France's life expectancy? Also, explain how to bake a cake.
+
+Output:
+{
+  "status": "needs_clarification",
+  "requirements": [],
+  "relevant_question_part": null
+}
+
+The life expectancy request is relevant but lacks a specified year.
+Do not discard it or assume the gdp years apply to it.
+The complete gdp request does not override the need
+to clarify the life expectancy request.
+
 Return JSON only, without Markdown.
 """
 

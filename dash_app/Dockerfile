@@ -13,8 +13,11 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     AWS_LWA_ENABLE_COMPRESSION=true
 
 # Install dependencies before copying the application.
-COPY dash_app/requirements.txt ./requirements.txt
-
+#For agentic workflow
+COPY agentic_framework/requirements.txt ./agent_requirements.txt
+RUN pip install --no-cache-dir -r agent_requirements.txt
+#For dash app
+COPY dash_app/requirements.txt ./requirements.txt 
 RUN python -m pip install --no-cache-dir -r requirements.txt
 
 # Includes the Python modules and assets/style.css.

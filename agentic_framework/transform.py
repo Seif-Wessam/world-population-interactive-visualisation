@@ -45,7 +45,14 @@ def normalize_observations(
         "COMP_BREAKDOWN_2",
         "COMP_BREAKDOWN_3",
     ]
-
+    print("[NORMALIZE] Indicator:", indicator_id, flush=True)
+    for dimension in dimensions:
+        if dimension in df.columns:
+            print(
+                f"[NORMALIZE] {dimension}:",
+                df[dimension].drop_duplicates().tolist(),
+                flush=True,
+            )
     for dimension in dimensions:
         if dimension in df.columns:
             valid = df[dimension].isin(["_T", "_Z"]) | df[dimension].isna()
