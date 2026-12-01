@@ -39,7 +39,7 @@ def create_agent_layout():
                 [
                     html.Button("Run analysis", id="agent-submit", n_clicks=0),
                     html.Span(
-                        "Local prototype · Each submission is an independent question",
+                        "Each submission is an independent question",
                         className="hint",
                     ),
                 ],
