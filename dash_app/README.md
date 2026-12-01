@@ -1,18 +1,20 @@
-# 🌍 Population Dashboard
+# 🌍 Population Dashboard and AI Data Analyst
 
-An interactive Dash and Plotly application for exploring historical World Bank population data, designed for containerized deployment on AWS Lambda.
+An AWS-hosted Dash application combining an interactive World Bank population globe with an AI analyst for statistical questions.
 
-**Deployment status:** The population dashboard is publicly accessible. This README describes the updated GUI architecture intended for the next deployment. The experimental AI Data Analyst is a local-development feature and is not yet approved for public inference.
+**Deployment status (December 2026):** Both interfaces are publicly deployed on AWS Lambda. The application remains under active development.
+
 
 ## 🚀 Live application
 
-[Explore the World Population Dashboard](https://kgywd5fzmf347xiiw2rlz73hm40eiyby.lambda-url.eu-north-1.on.aws/)
+[Open the application](https://kgywd5fzmf347xiiw2rlz73hm40eiyby.lambda-url.eu-north-1.on.aws/)
 
-Rotate the globe, select an economy and explore its historical population trends. The public endpoint may still serve the previous image until the dashboard Lambda is updated.
+Explore historical population trends on the globe, or use the AI Data Analyst to ask questions about World Bank Data360 indicators. The analyst presents a natural-language answer, available query results, generated SQL and selected indicator metadata.
 
 ### Demo
 
-[](https://github.com/user-attachments/assets/46d89bdf-68b5-4020-8db1-f4d24c757e42)
+[Dashboard](https://github.com/user-attachments/assets/46d89bdf-68b5-4020-8db1-f4d24c757e42)
+[AI Data Analyst]()
 
 ## Features
 
@@ -246,11 +248,11 @@ During local testing, expired AWS credentials caused population retrieval to fai
 | `layout.py` | Initial GUI, loading indicators, status messages and retry/error controls |
 | `ui.py` | Empty globe, populated globe and historical chart specifications |
 | `callbacks.py` | Deferred globe initialization, retry, country selection and retrieval error handling |
-| `agent/agent_layout.py` | Experimental local AI Data Analyst interface |
-| `agent/agent_callbacks.py` | Experimental agent callback and backend adapter |
+| `agent/agent_layout.py` | AI Data Analyst interface |
+| `agent/agent_callbacks.py` | Agent callback and backend adapter |
 | `agent/tests/` | Offline agent GUI tests |
 | `assets/style.css` | Dashboard styling and responsive layouts |
-| `assets/agent_style.css` | Experimental agent styling |
+| `assets/agent_style.css` | Agent styling |
 | `requirements.txt` | Dashboard dependencies |
 | `Dockerfile` | Production container configuration |
 | `tests/` | Dashboard unit and regression tests |
@@ -331,31 +333,57 @@ Python unit tests cannot establish actual browser rendering or transient loading
 7. Responsive layout remains usable.
 8. The public Lambda URL serves the intended image and does not expose unrestricted AI inference.
 
-## Experimental AI Data Analyst — local development
+## AI Data Analyst
 
-The experimental AI Data Analyst tab connects to the `agentic_framework` backend, which uses Qwen, World Bank Data360 MCP, SQL validation and DuckDB for analytical queries.
+The AI Data Analyst tab connects to the `agentic_framework` backend. Each submission is an independent question.
 
-The agent is developed and tested separately from the population dashboard. The public dashboard release must not enable unrestricted paid inference. The agent's full capabilities and deployment readiness should be documented against the corresponding agent implementation, rather than inferred from the dashboard GUI.
+Before indicator discovery, the backend classifies the request:
 
-For local experimentation, install the additional dependencies and explicitly enable live inference:
+| Classification | Behaviour |
+| --- | --- |
+| `supported` | Analyse the question |
+| `partially_supported` | Extract the relevant analytical question and pass only that text to subsequent model stages |
+| `needs_clarification` | Request additional details and stop |
+| `out_of_scope` | Explain the scope restriction and stop |
+
+For partial requests, the interface displays the question used for analysis. Scope notices are returned when the callback completes.
+
+Successful analyses display an answer, available query results, SQL and indicator metadata. The displayed table represents the first successful query; the answer may also use subsequent queries. Incomplete analyses can retain available results.
+
+Scope classification and analytical interpretation remain model-dependent and can make mistakes. See the [agent documentation](../agentic_framework/README.md) for architecture and limitations.
+
+### Local configuration
+
+From the repository root:
 
 ```powershell
 python -m pip install -r agentic_framework/requirements.txt
+$env:ENABLE_AI_ANALYST = "1"
 $env:AGENT_UI_LIVE = "1"
 $env:AGENT_SKIP_S3 = "1"
-$env:ENABLE_AI_ANALYST = "1"
 python -m dash_app.app
 ```
 
-Configure the Hugging Face token through the project's ignored local environment. Do not commit credentials. By default, live inference is disabled. The local agent configuration uses `AGENT_SKIP_S3=1` to avoid agent-related S3 writes.
+Configure `HF_TOKEN`, and optionally `MODEL_NAME` and `FALLBACK_MODEL_NAME`, in the process environment or the ignored agent `.env` file. Never commit credentials.
 
-Run offline agent GUI tests:
+| Variable | Purpose |
+| --- | --- |
+| `ENABLE_AI_ANALYST=1` | Display the AI analyst interface |
+| `AGENT_UI_LIVE=1` | Allow analysis submissions |
+| `AGENT_SKIP_S3=1` | Disable agent dataset writes to S3; required by the GUI |
+| `HF_TOKEN` | Authenticate model requests |
+| `MODEL_NAME` | Select the primary model |
+| `FALLBACK_MODEL_NAME` | Optionally configure a fallback model |
+
+The population globe still requires access to its S3 dataset. Disabling agent writes does not disable population reads.
+
+### Tests
 
 ```powershell
-python -m pytest dash_app/agent/tests/test_agent_gui.py -v
+python -m pytest dash_app/agent/tests -q
 ```
 
-Protected deployment requires validated container dependencies, secure secret retrieval, server-side access controls, request and execution limits, provider connectivity checks and cost monitoring. Hiding a tab alone is not an access-control mechanism.
+GUI tests cover rendering, configuration gates, scope messages and error handling. Backend tests cover decomposition, routing, discovery, retrieval and analytical execution.
 
 ## Docker configuration
 
@@ -372,6 +400,16 @@ docker build -f dash_app/Dockerfile -t population-dashboard .
 Docker Desktop is not required for the GitHub Actions build, which runs on a hosted runner.
 
 ## AWS deployment
+
+### Configuration and promotion
+
+Preprod and production are separate Lambda functions. Updating an image does not copy environment variables, memory, timeout settings or execution-role permissions.
+
+Configure each function independently. Preserve production's existing population/S3 settings when adding the AI analyst configuration. Local `.env` files are not automatically available in Lambda and must not be included in the image.
+
+Test the image in preprod, record production's current image for rollback, then promote the tested image using its resolved ECR digest. Verify that the production endpoint targets the intended function version or alias.
+
+The container must include both `dash_app` and `agentic_framework`, together with their dependencies.
 
 ### Build and publish
 
@@ -433,7 +471,7 @@ A monthly AWS budget and billing alerts can help monitor spending, but alerts do
 - Browser rotation and responsive behaviour need broader automated coverage; extreme vertical globe rotation may require resetting the view.
 - No comprehensive Great Expectations validation suite yet.
 - Lambda image updates are not yet fully automated.
-- Public AI inference is not yet approved for deployment.
+- AI requests depend on external services; scope classification, analytical interpretation, latency and availability remain limitations.
 
 ## Planned improvements
 
@@ -459,10 +497,13 @@ A monthly AWS budget and billing alerts can help monitor spending, but alerts do
 
 ### Agentic analytics
 
-- [ ] Configure production secret management and validate provider connectivity.
-- [ ] Validate deployed analytical answers and evidence traceability.
-- [ ] Introduce bounded execution, authentication, request limits and cost controls.
-- [ ] Deploy the agent as a protected, validated feature.
+- [x] Integrate and publicly deploy the AI Data Analyst.
+- [x] Display answers, available query results, SQL and metadata.
+- [x] Add scope messages and show the analysed portion of partial requests.
+- [ ] Improve handling of mixed requests containing underspecified analytical questions.
+- [ ] Support validated sex disaggregation.
+- [ ] Expand live regression evaluation and evidence presentation.
+- [ ] Strengthen request limits, usage controls and operational monitoring.
 
 ## Data source
 

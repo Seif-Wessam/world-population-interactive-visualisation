@@ -3,12 +3,14 @@
 **An AWS-hosted population dashboard with a locally integrated, experimental World Bank analytics agent.**
 
 Explore historical population observations on a rotatable globe, inspect economy-level time series, and browse the engineering work behind an end-to-end environmental/geospatial-style data application.
+Ask the AI Data Analyst questions about World Bank statistical indicators. Inspect the answer alongside query results, generated SQL and selected indicator metadata.
 
-**[Open the live dashboard](https://kgywd5fzmf347xiiw2rlz73hm40eiyby.lambda-url.eu-north-1.on.aws/)** · **[Watch the demo](https://github.com/user-attachments/assets/b9c95f83-1d33-4023-b44e-0b4245502bc6)**
+**[Open the live dashboard and live assistant](https://kgywd5fzmf347xiiw2rlz73hm40eiyby.lambda-url.eu-north-1.on.aws/)** · 
+**[Watch the demo](https://github.com/user-attachments/assets/b9c95f83-1d33-4023-b44e-0b4245502bc6)**
 
 ![World Population Explorer dashboard](docs/assets/world-population-explorer-screenshot.png)
 
-> **Status (November 2026):** Population ingestion and the globe are deployed to AWS. The multi-indicator analytics prototype is connected to a **local-only Dash AI Data Analyst tab**; it is **not part of the deployed dashboard and is not a public agent service**. See the [agent README](agentic_framework/README.md) for validated capabilities and limitations.
+> **Status (December 2026):** The population globe and AI Data Analyst are deployed on AWS. The analyst checks question scope, discovers World Bank Data360 indicators, retrieves observations and uses validated read-only SQL in DuckDB to support its answers. The application remains under active development; see the [agent README](agentic_framework/README.md) for capabilities and limitations.
 
 ## Two complementary components
 
@@ -16,7 +18,7 @@ Explore historical population observations on a rotatable globe, inspect economy
 | --- | --- | --- |
 | [Population ingestion](ingestion/README.md) | Retrieves World Bank population observations and metadata, validates pagination and record counts, and writes enriched JSON to S3 | Implemented and deployed; ingestion invoked manually |
 | [Population dashboard](dash_app/README.md) | Serves an interactive Dash/Plotly globe and historical population details through AWS Lambda | Implemented and deployed |
-| [Agentic analytics framework](agentic_framework/README.md) | Uses Qwen + World Bank Data360 MCP to discover one or more indicators, normalize data, and execute guarded SQL; connected to a local-only Dash tab | Local tested prototype; not deployed |
+| [Agentic analytics framework](agentic_framework/README.md) | Checks question scope, discovers World Bank Data360 indicators, retrieves data and generates answers supported by guarded SQL results | Publicly deployed; under active development |
 
 ## Dashboard features
 
@@ -48,7 +50,7 @@ flowchart LR
 - **Serving:** A container-based dashboard Lambda receives HTTP traffic through its Function URL, translated by Lambda Web Adapter to Gunicorn/Dash. The dashboard does not query the World Bank on every click.
 - **Caching limitation:** An already warm dashboard process may retain an older DataFrame after S3 is refreshed. Scheduled ingestion and automatic in-process refresh are not yet implemented.
 
-### Experimental agentic analytics (separate from the live application)
+### AI Data Analyst
 
 ```mermaid
 flowchart LR
@@ -65,7 +67,11 @@ flowchart LR
     N -.-> P
 ```
 
-The agent diagram summarizes the **locally implemented prototype**. Qwen decomposes questions into measurement requirements and discovers each indicator independently. Validated annual observations are combined in a shared long-form DuckDB table; elementary multi-indicator comparisons can use conditional aggregation, while more complex SQL is intentionally restricted. S3 writes can be skipped using `AGENT_SKIP_S3=1`; cache-hit/freshness reuse is not implemented. A two-indicator Egypt comparison was live-tested; broader analyses are not guaranteed. See [implementation details](agentic_framework/README.md) and [architecture decisions](agentic_framework/docs/DECISIONS.md).
+The AI Data Analyst is integrated into the deployed Dash application. Questions are classified as supported, partially supported, requiring clarification or outside scope before indicator discovery begins.
+
+For partially supported requests, only the extracted analytical question is passed to subsequent model stages. Python validates the structured requirements and indicator selections. Retrieved annual observations are normalized and loaded into DuckDB, where validated read-only SQL produces evidence for the final answer.
+
+The interface displays the answered portion of mixed requests alongside the answer, available query results, SQL and indicator metadata. Model classification and interpretation can still make mistakes. S3 cache lookup and freshness reuse are not implemented. See [implementation details](agentic_framework/README.md) and [architecture decisions](agentic_framework/docs/DECISIONS.md).
 
 ## Technology and repository structure
 
@@ -90,12 +96,11 @@ The project illustrates georeferenced **country-level visualization**, not advan
 | Ingestion workflow updates ingestion Lambda image | Implemented; manually triggered |
 | Dashboard workflow updates dashboard Lambda image | **Not implemented**; update remains manual after ECR push |
 | Scheduled population ingestion / warm-process refresh | Not implemented |
-| World Bank Data360 agent: discovery, retrieval, normalization, guarded SQL | Implemented in prototype |
-| Agent S3 raw JSON / Parquet writes | Implemented in prototype; optional |
-| Agent S3 cache lookup, freshness, versioned audit trail | Not implemented |
-| Agent UI in local Dash development | Implemented locally; not deployed |
-| Grounded natural-language answer from SQL results | Not implemented |
-| Public or protected agent deployment | Not implemented |
+| World Bank Data360 agent: discovery, retrieval, normalization, guarded SQL | Implemented and deployed |
+| Agent UI in Dash | Publicly deployed |
+| Natural-language answers supported by SQL results | Implemented |
+| Question scope classification and partial-request isolation | Implemented; classification errors remain possible |
+| Public agent deployment | Deployed on AWS Lambda |
 
 ## Getting started
 
@@ -134,9 +139,11 @@ AWS charges may be incurred by the public endpoint; budgets and alerts are not h
 - No comprehensive content-level data-quality validation beyond the existing ingestion checks.
 - The Plotly globe can exhibit a rendering issue under extreme vertical rotation.
 - Some deployment settings remain hard-coded; the dashboard Lambda image update is manual.
-- The agent is not connected to the public dashboard; its model output and SQL results require careful verification and are not production-safe by default.
+- Scope classification can misinterpret mixed requests or omit an underspecified analytical part instead of requesting clarification.
+- Some disaggregated indicators, including sex-specific population series, are not yet supported by normalization.
+- Model-generated answers require verification against the displayed results, SQL and metadata.
 
-Near-term priorities: grounded synthesis of SQL results into evidence-based answers; visual results in the local Dash tab; bounded background execution, authentication and cost controls before a protected agent deployment; and future S3 caching and more expressive guarded SQL.
+Near-term priorities: improve mixed-request handling, support validated sex disaggregation, strengthen usage controls, and add S3 caching.
 
 ## Data source and attribution
 

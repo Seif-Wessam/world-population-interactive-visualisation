@@ -1,8 +1,9 @@
 # World Bank Agentic Analytics Framework
 
-**An experimental Python pipeline for traceable, LLM-assisted analysis of World Bank development indicators.**
+A Python backend for model-assisted analysis of World Bank Data360 indicators, integrated into the publicly deployed Dash AI Data Analyst.
 
-**Current status (November 2026): locally validated research prototype, not a production service.** The code implements hosted Qwen inference, multi-indicator MCP discovery, paginated retrieval, normalization, guarded DuckDB SQL, optional S3 persistence, and evaluation scripts. A local Dash AI Data Analyst tab invokes this backend; the publicly deployed [World Population Explorer dashboard](../README.md) does **not** expose the agent.
+**Status (December 2026): Deployed on AWS Lambda and under active development.**
+The code implements hosted Qwen inference, multi-indicator MCP discovery, paginated retrieval, normalization, guarded DuckDB SQL, optional S3 persistence, and evaluation scripts. A local Dash AI Data Analyst tab invokes this backend; the publicly deployed [World Population Explorer dashboard](../README.md) does **not** expose the agent.
 
 The central design choice is to **let the model interpret and propose, while Python validates and executes**. Numerical answers come from DuckDB queries on retrieved source data, not from an LLM inventing figures.
 
