@@ -37,6 +37,43 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
+      - name: Debug OIDC claims
+        shell: bash
+        env:
+          ROLE_ARN: ${{ vars.AWS_PREPROD_DEPLOY_ROLE_ARN }}
+        run: |
+          echo "Repository: $GITHUB_REPOSITORY"
+          echo "Branch: $GITHUB_REF"
+          echo "Role ARN: $ROLE_ARN"
+
+          python - <<'PY'
+          import os
+          import json
+          import base64
+          import urllib.request
+
+          url = os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"]
+          url += "&audience=sts.amazonaws.com"
+
+          request = urllib.request.Request(
+              url,
+              headers={
+                  "Authorization": "Bearer " +
+                  os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]
+              }
+          )
+
+          with urllib.request.urlopen(request) as response:
+              token = json.load(response)["value"]
+
+          payload = token.split(".")[1]
+          payload += "=" * (-len(payload) % 4)
+          claims = json.loads(base64.urlsafe_b64decode(payload))
+
+          for key in ["sub", "aud", "iss", "ref", "repository"]:
+              print(f"{key}: {claims.get(key)}")
+          PY
+
       - name: Authenticate with AWS
         uses: aws-actions/configure-aws-credentials@v6.3.0
         with:
