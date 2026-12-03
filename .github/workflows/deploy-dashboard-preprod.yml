@@ -1,0 +1,99 @@
+name: Deploy dashboard to preprod
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: deploy-dashboard-preprod
+  cancel-in-progress: false
+
+env:
+  AWS_REGION: eu-north-1
+  ECR_REGISTRY: ${{ vars.ECR_REGISTRY }}
+  ECR_REPOSITORY: population-dashboard
+  LAMBDA_FUNCTION: population-dashboard-preprod
+  IMAGE_TAG: preprod-${{ github.run_id }}-${{ github.run_attempt }}
+
+jobs:
+
+  run_ci:
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+
+  deploy:
+    needs: run_ci
+    runs-on: ubuntu-latest
+
+    steps:
+
+      - name: Check out source
+        uses: actions/checkout@v6
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Authenticate with AWS
+        uses: aws-actions/configure-aws-credentials@v6.3.0
+        with:
+          role-to-assume: ${{ vars.AWS_PREPROD_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Log Docker into ECR
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          aws ecr get-login-password --region "$AWS_REGION" |
+            docker login \
+              --username AWS \
+              --password-stdin "$ECR_REGISTRY"
+
+      - name: Build and push dashboard image
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          docker buildx build \
+            --platform linux/amd64 \
+            --provenance=false \
+            --file dash_app/Dockerfile \
+            --tag "$ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG" \
+            --push \
+            .
+
+      - name: Update preprod Lambda
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          aws lambda update-function-code \
+            --function-name "$LAMBDA_FUNCTION" \
+            --image-uri "$ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG"
+
+          aws lambda wait function-updated-v2 \
+            --function-name "$LAMBDA_FUNCTION"
+
+      - name: Record deployment summary
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          FUNCTION_URL=$(aws lambda get-function-url-config \
+            --function-name "$LAMBDA_FUNCTION" \
+            --query FunctionUrl \
+            --output text)
+
+          {
+            echo "### Preprod deployment successful"
+            echo
+            echo "- Branch: $GITHUB_REF_NAME"
+            echo "- Commit: $GITHUB_SHA"
+            echo "- Function: $LAMBDA_FUNCTION"
+            echo "- Image: $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG"
+            echo "- URL: $FUNCTION_URL"
+          } >> "$GITHUB_STEP_SUMMARY"
