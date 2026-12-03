@@ -16,6 +16,7 @@ import json
 import os
 import re
 from io import BytesIO
+from time import perf_counter
 import pandas as pd
 
 import boto3
@@ -184,7 +185,13 @@ async def _answer_question(question: str) -> dict:
     s3_prefixes = []
 
     # Stage 1: Decompose and discover.
+    t0 = perf_counter()
+
     decision = decompose_question(question)
+    print(
+        f"[PERF] Question decomposition: {perf_counter() - t0:.3f}s",
+        flush=True,
+    )
     print("[SCOPE DECISION]", decision, flush=True)
 
     if decision["status"] in {"out_of_scope", "needs_clarification"}:
@@ -200,19 +207,29 @@ async def _answer_question(question: str) -> dict:
     )
 
     async with Client(MCP_URL) as client:
+        t0 = perf_counter()
         selections = await discover_indicators(
             client,
             analysis_question,
             requirements,
+        )
+        print(
+            f"[PERF] Indicator discovery: {perf_counter() - t0:.3f}s",
+            flush=True,
         )
 
         print("Selected datasets:", selections)
 
         # Stage 2: Independently retrieve each dataset.
         for selection in selections:
+            t0 = perf_counter()
             raw_observations, raw_metadata = await retrieve_dataset(
                 client,
                 selection,
+            )
+            print(
+                f"[PERF] Dataset retrieval: {perf_counter() - t0:.3f}s",
+                flush=True,
             )
 
             prefix = build_s3_prefix(selection)
@@ -231,16 +248,29 @@ async def _answer_question(question: str) -> dict:
                 )
 
             # Stage 3: Normalize and validate independently.
+            t0 = perf_counter()
             observations_df = normalize_observations(
                 raw_observations,
                 selection["indicator_id"],
             )
-
+            print(
+                f"[PERF] Dataset normalization: {perf_counter() - t0:.3f}s",
+                flush=True,
+            )
+            t0 = perf_counter()
             indicators_df = normalize_metadata(raw_metadata)
-
+            print(
+                f"[PERF] Metadata normalization: {perf_counter() - t0:.3f}s",
+                flush=True,
+            )
+            t0 = perf_counter()
             verify_observation_scope(
                 observations_df,
                 selection,
+            )
+            print(
+                f"[PERF] Observation scope verification: {perf_counter() - t0:.3f}s",
+                flush=True,
             )
 
             if s3 is not None:
@@ -298,16 +328,25 @@ async def _answer_question(question: str) -> dict:
     })
 
     try:
+        t0 = perf_counter()
         schema = get_schema(con, APPROVED_TABLES)
-
+        print(
+            f"[PERF] Schema retrieval: {perf_counter() - t0:.3f}s",
+            flush=True,
+        )
         print("\nDuckDB schema:")
         print(schema)
 
         # Stage 6: Generate one SQL query for the complete question.
+        t0 = perf_counter()
         sql = generate_sql(
             analysis_question,
             schema,
             selections,
+        )
+        print(
+            f"[PERF] SQL generation: {perf_counter() - t0:.3f}s",
+            flush=True,
         )
 
         print("\nGenerated SQL:")
@@ -315,6 +354,7 @@ async def _answer_question(question: str) -> dict:
 
         # Stage 7: Validate and execute.
         metadata = indicators.to_dict("records")
+        t0 = perf_counter()
         analysis = run_analysis_loop(
             question=analysis_question,
             con=con,
@@ -324,6 +364,10 @@ async def _answer_question(question: str) -> dict:
             initial_sql=sql,
             approved_tables=APPROVED_TABLES,
             choose_action=choose_action,
+        )
+        print(
+            f"[PERF] Analysis loop: {perf_counter() - t0:.3f}s",
+            flush=True,
         )
 
         return {

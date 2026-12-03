@@ -4,6 +4,7 @@ import math
 from numbers import Integral, Real
 import duckdb
 import re
+from time import perf_counter
 
 from agentic_framework.analytics import (
     execute_query,

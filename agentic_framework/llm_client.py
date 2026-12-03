@@ -3,6 +3,7 @@ from agentic_framework.model_runtime import create_completion
 
 import json
 import re
+from time import perf_counter
 
 
 def get_model_response(prompt: str) -> str:
@@ -162,7 +163,15 @@ For supported and partially_supported:
   country_code: an ISO 3166-1 alpha-3 country code
   start_year: an integer
   end_year: an integer
-- Use a separate requirement for each measurement/country combination.
+- Return exactly one requirement per unique measurement/country
+  combination.
+- If multiple years or periods are requested for the same
+  measurement and country, consolidate them into one requirement.
+- Set start_year to the earliest requested year.
+- Set end_year to the latest requested year.
+- For a single requested year, start_year and end_year
+  must be identical.
+- Never merge different measurements, units, qualifiers or countries.
 - Preserve units and qualifiers, including total versus per capita,
   male versus female, and national versus modeled estimates.
 - Do not include derived calculations as separate measurements
@@ -181,6 +190,22 @@ Output:
   "relevant_question_part": null
 }
 
+User: Compare Egypt's gdp in 2000 and 2023.
+
+Output:
+{
+  "status": "supported",
+  "requirements": [
+    {
+      "metric": "total gdp",
+      "country_code": "EGY",
+      "start_year": 2000,
+      "end_year": 2023
+    }
+  ],
+  "relevant_question_part": null
+}
+
 The life expectancy request is relevant but lacks a specified year.
 Do not discard it or assume the gdp years apply to it.
 The complete gdp request does not override the need
@@ -188,7 +213,7 @@ to clarify the life expectancy request.
 
 Return JSON only, without Markdown.
 """
-
+    start = perf_counter()
     response = create_completion(
         messages=[
             {"role": "system", "content": instructions},
@@ -201,6 +226,10 @@ Return JSON only, without Markdown.
                 "enable_thinking": False,
             }
         },
+    )
+    print(
+        f"[PERF] LLM request: {perf_counter() - start:.3f}s",
+        flush=True,
     )
 
     content = response.choices[0].message.content or ""
@@ -275,8 +304,7 @@ Return JSON only, without Markdown.
     if not 1 <= len(requirements) <= 5:
         raise ValueError("Expected between 1 and 5 measurements.")
 
-    validated = []
-    seen = set()
+    validated = {}
     missing_years = False
 
     for requirement in requirements:
@@ -318,13 +346,23 @@ Return JSON only, without Markdown.
         identity = (
             item["metric"].casefold(),
             country,
-            start,
-            end,
         )
 
-        if identity not in seen:
-            validated.append(item)
-            seen.add(identity)
+        if identity not in validated:
+            validated[identity] = item
+        else:
+            existing = validated[identity]
+
+            existing["start_year"] = min(
+                existing["start_year"],
+                item["start_year"],
+            )
+
+            existing["end_year"] = max(
+                existing["end_year"],
+                item["end_year"],
+            )
+
     if missing_years:
         return {
             "status": "needs_clarification",
@@ -334,7 +372,7 @@ Return JSON only, without Markdown.
 
     return {
         "status": status,
-        "requirements": validated,
+        "requirements": list(validated.values()),
         "relevant_question_part": relevant_question_part,
     }
 
