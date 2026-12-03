@@ -13,8 +13,7 @@ Explore historical population trends on the globe, or use the AI Data Analyst to
 
 ### Demo
 
-[Dashboard](https://github.com/user-attachments/assets/46d89bdf-68b5-4020-8db1-f4d24c757e42)
-[AI Data Analyst]()
+[Recorded demonstration](https://github.com/user-attachments/assets/b9c95f83-1d33-4023-b44e-0b4245502bc6) · [Project portfolio](https://seif-wessam.github.io/world-population-interactive-visualisation/)
 
 ## Features
 
@@ -331,11 +330,11 @@ Python unit tests cannot establish actual browser rendering or transient loading
 5. Successful retry populates the globe and hides the error.
 6. Rotation, country selection, history chart and clearing work correctly.
 7. Responsive layout remains usable.
-8. The public Lambda URL serves the intended image and does not expose unrestricted AI inference.
+8. The public Lambda URL serves the intended image and feature flags; check inference usage and timeout behaviour separately.
 
 ## AI Data Analyst
 
-The AI Data Analyst tab connects to the `agentic_framework` backend. Each submission is an independent question.
+The AI Data Analyst tab connects to the `agentic_framework` backend. Each submission is an independent question, executed synchronously inside the Dash callback. Inputs are limited to 1,500 characters. The application does not yet implement authentication, per-user request quotas or a global token budget; model retries and analysis-loop bounds are not substitutes for those controls.
 
 Before indicator discovery, the backend classifies the request:
 
@@ -364,15 +363,15 @@ $env:AGENT_SKIP_S3 = "1"
 python -m dash_app.app
 ```
 
-Configure `HF_TOKEN`, and optionally `MODEL_NAME` and `FALLBACK_MODEL_NAME`, in the process environment or the ignored agent `.env` file. Never commit credentials.
+Configure `HF_TOKEN`, and optionally `MODEL_NAME` and `FALLBACK_MODEL_NAME`, in the process environment or the ignored agent `.env` file. `model_runtime.py` uses the OpenAI SDK with the Hugging Face router, bounded retries for temporary HTTP errors and an optional fallback retained for the rest of a question. Never commit credentials.
 
 | Variable | Purpose |
 | --- | --- |
-| `ENABLE_AI_ANALYST=1` | Display the AI analyst interface |
+| `ENABLE_AI_ANALYST=1` | Display the AI analyst interface; disabled by default |
 | `AGENT_UI_LIVE=1` | Allow analysis submissions |
 | `AGENT_SKIP_S3=1` | Disable agent dataset writes to S3; required by the GUI |
 | `HF_TOKEN` | Authenticate model requests |
-| `MODEL_NAME` | Select the primary model |
+| `MODEL_NAME` | Select the primary model; defaults to `Qwen/Qwen3.5-9B` |
 | `FALLBACK_MODEL_NAME` | Optionally configure a fallback model |
 
 The population globe still requires access to its S3 dataset. Disabling agent writes does not disable population reads.
@@ -409,7 +408,7 @@ Configure each function independently. Preserve production's existing population
 
 Test the image in preprod, record production's current image for rollback, then promote the tested image using its resolved ECR digest. Verify that the production endpoint targets the intended function version or alias.
 
-The container must include both `dash_app` and `agentic_framework`, together with their dependencies.
+The Dockerfile includes both `dash_app` and `agentic_framework`, together with their dependencies. Set `ENABLE_AI_ANALYST=1`, `AGENT_UI_LIVE=1`, `AGENT_SKIP_S3=1` and `HF_TOKEN` on each Lambda function that should serve live analysis. The image does not enable these flags or copy the agent `.env` file. The bundled Gunicorn configuration has a 60-second worker timeout; check Lambda and request timeouts against the duration of multi-step analysis.
 
 ### Build and publish
 
@@ -517,3 +516,4 @@ World Bank economies include territories as well as sovereign countries. Aggrega
 ## Project repository
 
 [World Population Interactive Visualisation](https://github.com/Seif-Wessam/world-population-interactive-visualisation)
+
