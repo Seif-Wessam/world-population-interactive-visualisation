@@ -133,26 +133,4 @@ async def fetch_all_observations(
     raise RuntimeError("Maximum MCP page limit exceeded.")
 
 
-async def test_mcp_connection() -> None:
-    """Check MCP connectivity and discover advertised tools."""
 
-    async with Client(MCP_URL) as client:
-
-        response = await client.list_tools()
-
-        available = {
-            tool.name
-            for tool in response.tools
-        }
-
-        print("Available permitted tools:")
-
-        for name in sorted(available & ALLOWED_TOOLS):
-            print(f"- {name}")
-
-        if "data360_search_indicators" not in available:
-            raise RuntimeError("Indicator search tool unavailable.")
-
-
-if __name__ == "__main__":
-    asyncio.run(test_mcp_connection())

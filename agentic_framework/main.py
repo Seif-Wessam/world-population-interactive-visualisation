@@ -206,7 +206,8 @@ async def _answer_question(question: str) -> dict:
         else question
     )
 
-    async with Client(MCP_URL) as client:
+    #mode="legacy" is required for the MCP connection to work with the current World Bank MCP deployment
+    async with Client(MCP_URL, mode="legacy") as client:
         t0 = perf_counter()
         selections = await discover_indicators(
             client,
