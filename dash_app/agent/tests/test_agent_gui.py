@@ -12,7 +12,6 @@ from dash import html
 import pandas as pd
 import pytest
 from dash import dash_table
-from dash.exceptions import PreventUpdate
 
 from dash_app.agent import agent_callbacks 
 from dash_app.agent.agent_layout import create_agent_layout
@@ -25,24 +24,19 @@ class FakeApp:
 
     def __init__(self):
         self.outputs = None
-        self.callback_fn = None
+        self.javascript = None
 
-    def callback(self, *args, **kwargs):
+    def clientside_callback(self, javascript, *args, **kwargs):
         # The initial Output declarations precede Input/State declarations.
         self.outputs = [item for item in args if type(item).__name__ == "Output"]
-
-        def register(fn):
-            self.callback_fn = fn
-            return fn
-
-        return register
+        self.javascript = javascript
 
 
 @pytest.fixture
 def callback():
     app = FakeApp()
     agent_callbacks.register_agent_callbacks(app)
-    assert app.callback_fn is not None
+    assert app.javascript is not None
     return app
 
 
@@ -83,6 +77,10 @@ def test_layout_has_all_expected_ids(callback):
     required = {
         "agent-question", "agent-submit", "agent-summary",
         "agent-results", "agent-sql", "agent-metadata",
+        "agent-progress-text",
+        "agent-progress-bar",
+        "agent-progress-next",
+        "agent-progress-container",
     }
     assert required <= component_ids
     callback_ids = {out.component_id for out in callback.outputs}
@@ -114,38 +112,35 @@ def test_render_result_rejects_non_dataframe(outcome):
         agent_callbacks.render_result(outcome)
 
 
-def test_no_click_does_not_trigger_agent(callback):
-    with pytest.raises(PreventUpdate):
-        callback.callback_fn(0, "Population in Egypt")
+def test_clientside_callback_is_registered(callback):
+    assert isinstance(callback.javascript, str)
+    assert len(callback.outputs) == 3
+    assert {
+        output.component_id
+        for output in callback.outputs
+    } == {
+        "agent-results",
+        "agent-sql",
+        "agent-metadata",
+    }
 
 
-@pytest.mark.parametrize("question,expected", [
-    ("   ", "Please enter a question"),
-    ("x" * 1501, "1,500 characters"),
-])
-def test_invalid_input_returns_correct_number_of_outputs(
-    callback, monkeypatch, question, expected
-):
-    monkeypatch.setenv("AGENT_UI_LIVE", "1")
-    monkeypatch.setenv("AGENT_SKIP_S3", "1")
-    values = callback.callback_fn(1, question)
-    assert len(values) == len(callback.outputs)
-    assert expected in values[0].children
-
-
-def test_live_mode_is_opt_in(callback, monkeypatch):
+def test_live_mode_is_opt_in(monkeypatch):
+    from dash_app import app as dashboard
+    monkeypatch.setattr(dashboard, "ENABLE_AI_ANALYST", True)
     monkeypatch.delenv("AGENT_UI_LIVE", raising=False)
-    values = callback.callback_fn(1, "How has population changed?")
-    assert len(values) == len(callback.outputs)
-    assert "disabled" in values[0].children.lower()
+    client = dashboard.server.test_client()
 
+    response = client.post(
+        "/test-agent-stream",
+        json={
+            "question": "Population of Egypt?"
+        },
+    )
 
-def test_requires_s3_write_protection(callback, monkeypatch):
-    monkeypatch.setenv("AGENT_UI_LIVE", "1")
-    monkeypatch.delenv("AGENT_SKIP_S3", raising=False)
-    values = callback.callback_fn(1, "How has population changed?")
-    assert len(values) == len(callback.outputs)
-    assert "AGENT_SKIP_S3=1" in values[0].children
+    assert response.status_code == 403
+    assert "disabled" in response.get_json()["error"].lower()
+
 
 @pytest.mark.parametrize(
     "status,label",
@@ -158,10 +153,8 @@ def test_requires_s3_write_protection(callback, monkeypatch):
     ],
 )
 def test_answer_and_available_results_are_displayed(
-    callback, monkeypatch, outcome, status, label
+    outcome, status, label
 ):
-    monkeypatch.setenv("AGENT_UI_LIVE", "1")
-    monkeypatch.setenv("AGENT_SKIP_S3", "1")
 
     outcome["analysis_status"] = status
     if status == "partial":
@@ -171,18 +164,8 @@ def test_answer_and_available_results_are_displayed(
             "could not be completed."
         )
 
-    seen = []
-
-    def fake_agent(question):
-        seen.append(question)
-        return outcome
-
-    monkeypatch.setattr(agent_callbacks, "run_agent", fake_agent)
-
-    values = callback.callback_fn(1, "  How has Egypt changed?  ")
-
-    assert seen == ["How has Egypt changed?"]
-    assert len(values) == len(callback.outputs)
+    values = agent_callbacks.render_analysis(outcome)
+    assert len(values) == 3
 
     components = list(walk(values[0]))
     by_id = {
@@ -200,21 +183,9 @@ def test_answer_and_available_results_are_displayed(
     assert table.data[1]["population"] == 114535772.0
     assert values[1] == outcome["sql"]
 
-    assert components.index(by_id["agent-answer"]) < components.index(table)
-
-
-def test_agent_error_is_safely_reported(callback, monkeypatch):
-    monkeypatch.setenv("AGENT_UI_LIVE", "1")
-    monkeypatch.setenv("AGENT_SKIP_S3", "1")
-
-    def broken(_question):
-        raise RuntimeError("secret backend error")
-
-    monkeypatch.setattr(agent_callbacks, "run_agent", broken)
-    values = callback.callback_fn(1, "Population?")
-    assert len(values) == len(callback.outputs)
-    assert "Analysis failed" in values[0].children
-    assert "secret backend error" not in str(values)
+    assert components.index(
+        by_id["agent-answer"]
+    ) < components.index(table)
 
 
 def test_failed_outcome_without_dataframe(
@@ -234,7 +205,7 @@ def test_failed_outcome_without_dataframe(
         agent_callbacks, "run_agent", lambda question: outcome
     )
 
-    values = callback.callback_fn(1, "Population in Egypt?")
+    values = agent_callbacks.render_analysis(outcome)
     components = list(walk(values[0]))
 
     assert len(values) == len(callback.outputs)

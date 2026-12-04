@@ -1,7 +1,11 @@
 from time import perf_counter
 import json
 import time
-from flask import Response
+import asyncio
+from queue import Queue
+from threading import Thread
+from flask import Response, request
+from plotly.utils import PlotlyJSONEncoder
 
 startup_start = perf_counter()
 
@@ -31,25 +35,102 @@ app = Dash(
 )
 
 server = app.server
-@server.route("/test-stream")
-def test_stream():
+@server.route("/test-agent-stream", methods=["POST"])
+def test_agent_stream():
+
+    from agentic_framework.main import answer_question
+    from agentic_framework.llm_client import QuestionScopeError
+    from dash_app.agent.agent_callbacks import (
+        render_analysis,
+        render_scope_error,
+    )
+    if not ENABLE_AI_ANALYST:
+        return {"error": "AI Analyst disabled."}, 403
+    if os.getenv("AGENT_UI_LIVE") != "1":
+        return {"error": "Live analysis disabled."}, 403
+    if os.getenv("AGENT_SKIP_S3") != "1":
+        return {"error": "Agent writes must be disabled."}, 403
+
+    payload = request.get_json(silent=True) or {}
+
+    if not isinstance(payload, dict):
+        return {"error": "Invalid request."}, 400
+
+    question = payload.get("question", "")
+
+    if not isinstance(question, str):
+        return {"error": "Invalid question."}, 400
+
+    question = question.strip()
+
+    if not question or len(question) > 1500:
+        return {"error": "Invalid question length."}, 400
+
+    events = Queue()
+
+    def run_pipeline():
+
+        try:
+            outcome = asyncio.run(
+                answer_question(
+                    question,
+                    on_progress=events.put,
+                )
+            )
+
+            results, sql, metadata = render_analysis(outcome)
+            events.put({
+                "type": "result",
+                "results": results,
+                "sql": sql,
+                "metadata": metadata,
+                "status": outcome.get("analysis_status"),
+            })
+
+        except QuestionScopeError as exc:
+             events.put({
+                "type": "scope_error",
+                "results": render_scope_error(exc),
+                "message": str(exc),
+            })
+        except Exception:
+            server.logger.exception("Streaming analysis failed")
+
+            events.put({
+                "type": "error",
+                "message": "Analysis failed.",
+            })
+
+        finally:
+            events.put(None)
 
     def generate():
-        for step in range(1, 8):
-            time.sleep(1)
 
-            yield json.dumps({
-                "step": step,
-                "total": 7,
-                "message": f"Step {step} completed",
-            }) + "\n"
+        worker = Thread(
+            target=run_pipeline,
+            daemon=True,
+        )
+
+        worker.start()
+
+        while True:
+
+            event = events.get()
+
+            if event is None:
+                break
+
+            yield json.dumps(
+                event,
+                cls=PlotlyJSONEncoder,
+            ) + "\n"
+
+        worker.join()
 
     return Response(
         generate(),
         mimetype="application/x-ndjson",
-        headers={
-            "Cache-Control": "no-cache",
-        },
+        headers={"Cache-Control": "no-cache"},
     )
 
 

@@ -45,6 +45,42 @@ def create_agent_layout():
                 ],
                 className="agent-actions",
             ),
+            # serve the multi-thread output for the state of the analysis
+            html.Div(
+                [
+                    html.Div(
+                        "Ready to analyse",
+                        id="agent-progress-text",
+                        role="status",
+                        style={
+                            "fontSize": "14px",
+                            "fontWeight": "600",
+                            "marginBottom": "8px",
+                        },
+                    ),
+                    html.Progress(
+                        id="agent-progress-bar",
+                        value=0,
+                        max=7,
+                        style={
+                            "width": "100%",
+                            "height": "12px",
+                            "accentColor": "#2563eb",
+                        },
+                    ),
+                    html.P(
+                        "",
+                        id="agent-progress-next",
+                        className="hint",
+                    ),
+                ],
+                id="agent-progress-container",
+                style={
+                    "display": "none",
+                    "marginTop": "20px",
+                    "marginBottom": "20px",
+                },
+            ),
             dcc.Loading(
                 id="agent-loading",
                 type="circle",

@@ -9,7 +9,7 @@ It does not support CTEs, subqueries, window functions, or SELECT *, yet,
 but it can handle multiple indicators and multiple countries in one question.
 The prototype also persists the raw and normalized data to S3 for caching and future reference.
 but no lazy ingestion/retreival of the data is performed. 
-The prototype is not production-ready, pending lazy ingestion/loading implementation.
+The prototype is pending lazy ingestion/loading implementation.
 """
 import asyncio
 import json
@@ -166,12 +166,23 @@ def verify_observation_scope(
     ).all():
         raise ValueError("Observations outside requested year range.")
 
-async def answer_question(question: str) -> dict:
+async def answer_question(question: str,
+                          on_progress=None) -> dict:
     with model_session():
-        return await _answer_question(question)
+        return await _answer_question(question, on_progress)
 
-async def _answer_question(question: str) -> dict:
+async def _answer_question(question: str, on_progress=None) -> dict:
     """Run the analytical workflow for one or more indicators."""
+
+    def report_progress(step, stage):
+        # Report progress of the analytical workflow to the user
+        if on_progress is not None:
+            on_progress({
+                "type": "progress",
+                "step": step,
+                "total": 7,
+                "stage": stage,
+            })
 
     skip_s3 = os.getenv("AGENT_SKIP_S3", "0") == "1"
 
@@ -193,6 +204,8 @@ async def _answer_question(question: str) -> dict:
         flush=True,
     )
     print("[SCOPE DECISION]", decision, flush=True)
+
+    report_progress(1, "Question decomposition")
 
     if decision["status"] in {"out_of_scope", "needs_clarification"}:
         raise QuestionScopeError(decision["status"])
@@ -220,6 +233,8 @@ async def _answer_question(question: str) -> dict:
         )
 
         print("Selected datasets:", selections)
+
+        report_progress(2, "Indicator discovery")
 
         # Stage 2: Independently retrieve each dataset.
         for selection in selections:
@@ -291,12 +306,14 @@ async def _answer_question(question: str) -> dict:
 
             if s3 is not None:
                 s3_prefixes.append(prefix)
+            report_progress(3, "Data retrieval and normalization")
 
     # Stage 4: Combine the normalized analytical data.
     observations = pd.concat(
         all_observations,
         ignore_index=True,
     )
+    
 
     indicators = (
         pd.concat(all_indicators, ignore_index=True)
@@ -322,6 +339,8 @@ async def _answer_question(question: str) -> dict:
             "Duplicate observations across selected datasets."
         )
 
+    report_progress(4, "Data validation and consolidation")
+
     # Stage 5: Load both tables into a single DuckDB database.
     con = create_connection({
         "observations": observations,
@@ -338,6 +357,8 @@ async def _answer_question(question: str) -> dict:
         print("\nDuckDB schema:")
         print(schema)
 
+        report_progress(5, "DuckDB preparation")
+
         # Stage 6: Generate one SQL query for the complete question.
         t0 = perf_counter()
         sql = generate_sql(
@@ -352,6 +373,8 @@ async def _answer_question(question: str) -> dict:
 
         print("\nGenerated SQL:")
         print(sql)
+
+        report_progress(6, "SQL generation")
 
         # Stage 7: Validate and execute.
         metadata = indicators.to_dict("records")
@@ -370,6 +393,7 @@ async def _answer_question(question: str) -> dict:
             f"[PERF] Analysis loop: {perf_counter() - t0:.3f}s",
             flush=True,
         )
+        report_progress(7, "Final analysis")
 
         return {
             "question": question,
@@ -392,7 +416,14 @@ if __name__ == "__main__":
         "in current US dollars change between 2015 and 2023?"
     )
 
-    outcome = asyncio.run(answer_question(question))
+    outcome = asyncio.run(
+        answer_question(
+            question,
+            on_progress=lambda event: print(
+                "[PROGRESS]", event, flush=True
+            ),
+        )
+    )
 
     print("\nAnswer:")
     print(outcome["answer"])

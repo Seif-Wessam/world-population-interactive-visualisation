@@ -201,14 +201,253 @@ def render_analysis(outcome: dict):
     return html.Div(content), sql, metadata
 
 def register_agent_callbacks(app):
-    @app.callback(
+    app.clientside_callback(
+        """
+        async function(n_clicks, question) {
+
+            const noUpdate = window.dash_clientside.no_update;
+
+            if (!n_clicks) {
+                return [noUpdate, noUpdate, noUpdate];
+            }
+
+            question = (question || "").trim();
+
+            if (!question || question.length > 1500) {
+                return ["Please enter a valid question.", "", null];
+            }
+
+            const stages = [
+                "Question decomposition",
+                "Indicator discovery",
+                "Data retrieval and normalization",
+                "Data validation and consolidation",
+                "DuckDB preparation",
+                "SQL generation",
+                "Final analysis"
+            ];
+
+            const setProps = window.dash_clientside.set_props;
+
+            setProps("agent-submit", {
+                disabled: true,
+                children: "Analysing..."
+            });
+
+            setProps("agent-progress-container", {
+                style: {
+                    display: "block",
+                    marginTop: "20px",
+                    marginBottom: "20px"
+                }
+            });
+
+            setProps("agent-progress-bar", {
+                value: 0
+            });
+
+            setProps("agent-progress-text", {
+                children: "0/7 — Starting analysis"
+            });
+
+            setProps("agent-progress-next", {
+                children: "In progress: " + stages[0]
+            });
+
+            setProps("agent-results", {
+                children: ""
+            });
+
+            setProps("agent-sql", {
+                children: ""
+            });
+
+            setProps("agent-metadata", {
+                children: null
+            });
+
+            let terminalEvent = null;
+
+            try {
+
+                const response = await fetch(
+                    "/test-agent-stream",
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({question})
+                    }
+                );
+
+                if (!response.ok) {
+
+                    const error = await response.json()
+                        .catch(() => ({}));
+
+                    throw new Error(
+                        error.error ||
+                        "Request failed: " + response.status
+                    );
+                }
+
+                const reader = response.body.getReader();
+                const decoder = new TextDecoder();
+
+                let buffer = "";
+
+                function processLine(line) {
+
+                    if (!line.trim()) return;
+
+                    const event = JSON.parse(line);
+
+                    if (event.type === "progress") {
+
+                        setProps("agent-progress-bar", {
+                            value: event.step
+                        });
+
+                        setProps("agent-progress-text", {
+                            children:
+                                event.step + "/" +
+                                event.total + " — " +
+                                event.stage + " completed"
+                        });
+
+                        setProps("agent-progress-next", {
+                            children: event.step < event.total
+                                ? "In progress: " + stages[event.step]
+                                : "Preparing results..."
+                        });
+
+                    } else if (
+                        event.type === "result" ||
+                        event.type === "scope_error" ||
+                        event.type === "error"
+                    ) {
+                        terminalEvent = event;
+                    }
+                }
+
+                try {
+
+                    while (true) {
+
+                        const {done, value} = await reader.read();
+
+                        if (done) break;
+
+                        buffer += decoder.decode(
+                            value,
+                            {stream: true}
+                        );
+
+                        const lines = buffer.split("\\n");
+
+                        buffer = lines.pop();
+
+                        for (const line of lines) {
+                            processLine(line);
+                        }
+                    }
+
+                    buffer += decoder.decode();
+
+                    if (buffer.trim()) {
+                        processLine(buffer);
+                    }
+
+                } finally {
+                    reader.releaseLock();
+                }
+
+                if (!terminalEvent) {
+                    throw new Error(
+                        "The analysis stream ended unexpectedly."
+                    );
+                }
+
+                if (terminalEvent.type === "result") {
+
+                    const statusLabels = {
+                        complete: "Analysis complete",
+                        partial: "Analysis partially complete",
+                        failed: "Analysis unsuccessful"
+                    };
+
+                    setProps("agent-progress-text", {
+                        children:
+                            statusLabels[terminalEvent.status] ||
+                            "Analysis finished"
+                    });
+
+                    setProps("agent-progress-next", {
+                        children: ""
+                    });
+
+                    return [
+                        terminalEvent.results,
+                        terminalEvent.sql || "",
+                        terminalEvent.metadata || null
+                    ];
+                }
+
+                if (terminalEvent.type === "scope_error") {
+
+                    setProps("agent-progress-text", {
+                        children: "Analysis stopped — question scope"
+                    });
+
+                    setProps("agent-progress-next", {
+                        children: ""
+                    });
+
+                    return [
+                        terminalEvent.results ||
+                            terminalEvent.message,
+                        "",
+                        null
+                    ];
+                }
+
+                throw new Error(
+                    terminalEvent.message || "Analysis failed."
+                );
+
+            } catch (error) {
+
+                setProps("agent-progress-text", {
+                    children: "Analysis interrupted"
+                });
+
+                setProps("agent-progress-next", {
+                    children: ""
+                });
+
+                return [
+                    error.message,
+                    "",
+                    null
+                ];
+
+            } finally {
+
+                setProps("agent-submit", {
+                    disabled: false,
+                    children: "Run analysis"
+                });
+            }
+        }
+        """,
         Output("agent-results", "children"),
         Output("agent-sql", "children"),
         Output("agent-metadata", "children"),
         Input("agent-submit", "n_clicks"),
         State("agent-question", "value"),
         prevent_initial_call=True,
-    )
+        )
     def submit_question(n_clicks, question):
         if not n_clicks:
             raise PreventUpdate
