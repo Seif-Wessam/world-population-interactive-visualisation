@@ -15,7 +15,7 @@ async def check_live_mcp():
     # Verify that we can retrieve a known indicator from the MCP and its metadata.
     indicator_id = "WB_WDI_NY_GDP_PCAP_CD"
 
-    async with Client(MCP_URL) as client:
+    async with Client(MCP_URL, mode="legacy") as client:
 
         # Retrieve the complete requested series.
         observations = await fetch_all_observations(

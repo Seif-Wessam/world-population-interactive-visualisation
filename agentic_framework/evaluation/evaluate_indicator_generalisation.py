@@ -74,7 +74,7 @@ async def retrieve_reference(case):
     records = []
     offset = 0
 
-    async with Client(MCP_URL) as client:
+    async with Client(MCP_URL, mode="legacy") as client:
         for _ in range(100):
             page = await call_data360_tool(
                 client,
