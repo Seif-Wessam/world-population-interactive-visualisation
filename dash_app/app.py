@@ -1,4 +1,7 @@
 from time import perf_counter
+import json
+import time
+from flask import Response
 
 startup_start = perf_counter()
 
@@ -28,6 +31,26 @@ app = Dash(
 )
 
 server = app.server
+@server.route("/test-stream")
+def test_stream():
+
+    def generate():
+        for step in range(1, 8):
+            time.sleep(1)
+
+            yield json.dumps({
+                "step": step,
+                "total": 7,
+                "message": f"Step {step} completed",
+            }) + "\n"
+
+    return Response(
+        generate(),
+        mimetype="application/x-ndjson",
+        headers={
+            "Cache-Control": "no-cache",
+        },
+    )
 
 
 tabs = [
