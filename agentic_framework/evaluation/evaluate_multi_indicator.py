@@ -89,7 +89,7 @@ async def fetch_reference_series(client, indicator_id: str) -> pd.DataFrame:
 
 async def independent_reference() -> pd.DataFrame:
     """Construct expected wide-form results directly from MCP observations."""
-    async with Client(MCP_URL) as client:
+    async with Client(MCP_URL, mode="legacy") as client:
         population = await fetch_reference_series(client, INDICATORS["population"])
         life = await fetch_reference_series(client, INDICATORS["life_expectancy"])
 

@@ -32,7 +32,7 @@ async def fetch_reference_values():
 
     values = {}
 
-    async with Client(MCP_URL) as client:
+    async with Client(MCP_URL, mode="legacy") as client:
         for year in (START_YEAR, END_YEAR):
             payload = await call_data360_tool(
                 client,

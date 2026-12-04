@@ -36,7 +36,7 @@ asyncio.run(test_mcp())
 async def test_mcp_connection() -> None:
     """Check MCP connectivity and discover advertised tools."""
 
-    async with Client(MCP_URL) as client:
+    async with Client(MCP_URL, mode="legacy") as client:
 
         response = await client.list_tools()
 
