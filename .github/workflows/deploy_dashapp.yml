@@ -1,4 +1,4 @@
-name: Build and push dashboard image
+name: Deploy dashboard to production
 
 on:
   workflow_dispatch:
@@ -15,6 +15,7 @@ env:
   AWS_REGION: eu-north-1
   ECR_REGISTRY: ${{ vars.ECR_REGISTRY }}
   ECR_REPOSITORY: population-dashboard
+  LAMBDA_FUNCTION: population-dashboard
   IMAGE_TAG: gha-${{ github.run_id }}-${{ github.run_attempt }}
 
 jobs:
@@ -64,13 +65,46 @@ jobs:
             --push \
             .
 
-      - name: Record image URI
+      - name: Record current production image
         shell: bash
         run: |
+          set -euo pipefail
+
+          PREVIOUS_IMAGE=$(aws lambda get-function \
+            --function-name "$LAMBDA_FUNCTION" \
+            --query 'Code.ResolvedImageUri' \
+            --output text)
+
+          echo "Previous image: $PREVIOUS_IMAGE" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Update production Lambda
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          aws lambda update-function-code \
+            --function-name "$LAMBDA_FUNCTION" \
+            --image-uri "$ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG"
+
+          aws lambda wait function-updated-v2 \
+            --function-name "$LAMBDA_FUNCTION"
+
+      - name: Record deployment summary
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          FUNCTION_URL=$(aws lambda get-function-url-config \
+            --function-name "$LAMBDA_FUNCTION" \
+            --query FunctionUrl \
+            --output text)
+
           {
-            echo "### Dashboard image uploaded"
+            echo "### Production deployment successful"
             echo
-            echo "\`$ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG\`"
-            echo
-            echo "Image uploaded to ECR. Dashboard Lambda deployment is not included yet."
+            echo "- Branch: $GITHUB_REF_NAME"
+            echo "- Commit: $GITHUB_SHA"
+            echo "- Function: $LAMBDA_FUNCTION"
+            echo "- Image: $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG"
+            echo "- URL: $FUNCTION_URL"
           } >> "$GITHUB_STEP_SUMMARY"
