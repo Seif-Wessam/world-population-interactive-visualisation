@@ -143,7 +143,7 @@ def configure_pipeline(monkeypatch, selections):
 
     monkeypatch.setattr(
         main,
-        "generate_sql",
+        "generate_routed_sql",
         Mock(return_value="""
             SELECT year, indicator_id, value
             FROM observations
@@ -237,7 +237,7 @@ def test_second_retrieval_failure_stops_pipeline(monkeypatch):
     )
 
     sql_generator = Mock()
-    monkeypatch.setattr(main, "generate_sql", sql_generator)
+    monkeypatch.setattr(main, "generate_routed_sql", sql_generator)
 
     with pytest.raises(
         RuntimeError,

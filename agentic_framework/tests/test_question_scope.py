@@ -171,7 +171,7 @@ def test_stopping_decisions_never_reach_mcp(monkeypatch, status):
     monkeypatch.setattr(pipeline, "decompose_question", decompose)
     monkeypatch.setattr(pipeline, "Client", client)
     monkeypatch.setattr(pipeline, "discover_indicators", discover)
-    monkeypatch.setattr(pipeline, "generate_sql", generate_sql)
+    monkeypatch.setattr(pipeline, "generate_routed_sql", generate_sql)
 
     with pytest.raises(QuestionScopeError) as caught:
         asyncio.run(
@@ -329,7 +329,7 @@ def test_pipeline_routes_only_the_selected_question(monkeypatch, status):
     )
 
     generate_sql = Mock(return_value="SELECT value FROM observations")
-    monkeypatch.setattr(pipeline, "generate_sql", generate_sql)
+    monkeypatch.setattr(pipeline, "generate_routed_sql", generate_sql)
 
     analyse = Mock(return_value={
         "answer": "Test answer",

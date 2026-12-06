@@ -1,5 +1,14 @@
 
-from agentic_framework.model_runtime import create_completion
+from agentic_framework import model_runtime
+from agentic_framework.model_runtime import (
+    create_completion,
+    model_session,
+    ModelUnavailableError,
+)
+
+import logging
+
+logger = logging.getLogger(__name__)
 
 import json
 import re
@@ -468,6 +477,45 @@ def generate_sql(
         raise ValueError("Qwen returned empty SQL.")
 
     return sql
+
+
+def generate_routed_sql(
+    question: str,
+    schema: str,
+    selections: list[dict],
+) -> str:
+    """Use the specialized SQL model with general-model recovery."""
+
+    if model_runtime.sql_model:
+
+        try:
+            with model_session(
+                selected_model=model_runtime.sql_model,
+                allow_fallback=False,
+            ):
+                print(
+                    f"[ROUTING] SQL model: {model_runtime.sql_model}",
+                    flush=True,
+                )
+
+                return generate_sql(
+                    question,
+                    schema,
+                    selections,
+                )
+
+        except ModelUnavailableError as exc:
+            logger.warning(
+                "SQL model unavailable; reverting to the "
+                "active general-purpose model: %s",
+                exc,
+            )
+
+    return generate_sql(
+        question,
+        schema,
+        selections,
+    )
 
 
 def choose_action(

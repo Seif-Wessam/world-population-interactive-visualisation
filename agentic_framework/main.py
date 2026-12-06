@@ -23,7 +23,7 @@ import boto3
 from mcp import Client
 
 from agentic_framework.llm_client import (
-    generate_sql,
+    generate_routed_sql,
     choose_action,
     decompose_question,
     QuestionScopeError,
@@ -361,7 +361,7 @@ async def _answer_question(question: str, on_progress=None) -> dict:
 
         # Stage 6: Generate one SQL query for the complete question.
         t0 = perf_counter()
-        sql = generate_sql(
+        sql = generate_routed_sql(
             analysis_question,
             schema,
             selections,
