@@ -155,3 +155,137 @@ SQL generation represented 40.3% of the mean measured-stage sum. The nested LLM 
 6. Merge and manually deploy production only after validation; run production smoke tests and retain a rollback path.
 
 Centralizing evaluation settings in `evaluation_config.toml`, fixture resumption and general-purpose stage evaluation are deferred to a separate change.
+
+
+
+## 2026-12-06 — SQL model routing: implementation and production release
+
+**Status:** Deployed to production; routing and latency verified.
+
+### Implementation
+
+Task-specific model routing was introduced through `feature/sql-model-routing`.
+
+The implementation retains the existing question-level ContextVar architecture and introduces a temporary nested model session exclusively for initial SQL generation.
+
+Production configuration:
+
+- `MODEL_NAME=Qwen/Qwen3-235B-A22B-Instruct-2507`
+- `FALLBACK_MODEL_NAME=Qwen/Qwen3.5-9B`
+- `SQL_MODEL_NAME=Qwen/Qwen3-Coder-30B-A3B-Instruct`
+
+Changes were limited to the relevant runtime configuration, SQL-generation entry point and pipeline integration.
+
+The original general-purpose model context is restored after SQL generation, including when an exception occurs. Provider unavailability triggers recovery using the active general-purpose model. Corrective SQL and final analysis continue using the general-purpose model.
+
+When `SQL_MODEL_NAME` is unset or empty, the original behaviour is preserved.
+
+The offline benchmark continues calling `generate_sql()` directly with explicit model selection and fallback disabled. Production routing therefore does not contaminate subsequent model comparisons.
+
+Regression tests were introduced for specialized routing, provider failure, context restoration, existing fallback preservation and disabled routing. Existing pipeline mock targets were updated.
+
+### Local application validation
+
+The analytical question concerned Egypt's population change between 2000 and 2023.
+
+Five baseline requests and six routed requests were collected.
+
+| Metric | Baseline | Routed | Reduction |
+|---|---:|---:|---:|
+| Mean SQL latency | 7.846 s | 1.131 s | 85.6% |
+| Mean measured pipeline latency | 19.472 s | 11.730 s | 39.8% |
+| SQL share of measured latency | 40.3% | 9.6% | — |
+
+All six routed requests generated equivalent endpoint-selection, absolute-change and percentage-change SQL calculations.
+
+Pipeline latency represents the sum of instrumented stages, not independently measured browser-to-browser latency.
+
+### AWS preproduction validation
+
+Six baseline requests and seven routed requests were collected using the preproduction Lambda environment.
+
+| Metric | Baseline | Routed | Reduction |
+|---|---:|---:|---:|
+| Mean SQL latency | 5.329 s | 3.418 s | 35.9% |
+| Median SQL latency | 5.228 s | 1.148 s | 78.0% |
+| Mean Lambda duration | 17.296 s | 15.599 s | 9.8% |
+| Median Lambda duration | 15.905 s | 13.191 s | 17.1% |
+| Median warm Lambda duration | 15.510 s | 12.103 s | 22.0% |
+| Maximum memory usage | 409 MB | 409 MB | Unchanged |
+
+Five routed requests achieved SQL generation latencies between 1.099 and 1.163 seconds. Two additional requests experienced elevated latencies of 12.397 and 5.894 seconds.
+
+These observations were retained in the aggregate statistics. The filtered logs do not establish whether the spikes were caused by provider congestion, retries or fallback activity.
+
+A 10-second Lambda initialization timeout was observed following deployment. The execution environment subsequently initialized and completed the analytical request. Consequently, the first-request measurements are not directly comparable as controlled cold-start measurements.
+
+### Production validation
+
+Following the merge into `main`, SQL routing was deployed and activated in the production Lambda environment.
+
+Eight analytical requests were captured in CloudWatch.
+
+| Metric | Production |
+|---|---:|
+| Mean SQL generation latency | 1.091 s |
+| Median SQL generation latency | 1.100 s |
+| Minimum SQL generation latency | 0.965 s |
+| Maximum SQL generation latency | 1.164 s |
+| Mean Lambda invocation duration | 13.360 s |
+| Median Lambda invocation duration | 13.300 s |
+| Mean warm invocation duration | 13.135 s |
+| Median warm invocation duration | 11.791 s |
+| Maximum observed memory usage | 453 MB |
+| Allocated memory | 1,024 MB |
+
+All eight analytical requests logged selection of the specialized SQL model and completed the instrumented analysis loop.
+
+Non-analytical application requests were excluded from the analytical latency statistics.
+
+A matching pre-routing production baseline was not collected in the supplied logs. Therefore, no production-specific percentage improvement is claimed.
+
+### Consolidated SQL generation results
+
+| Environment | Statistic | General model | Specialized model | Reduction |
+|---|---|---:|---:|---:|
+| Extended offline benchmark | Mean | 6.738 s | 0.982 s | 85.4% |
+| Local application | Mean | 7.846 s | 1.131 s | 85.6% |
+| AWS preproduction | Mean | 5.329 s | 3.418 s | 35.9% |
+| AWS preproduction | Median | 5.228 s | 1.148 s | 78.0% |
+| AWS production | Mean | Not measured | 1.091 s | — |
+
+### Final decision
+
+Retain Qwen3-Coder-30B-A3B-Instruct as the specialized initial SQL-generation model.
+
+The offline benchmark, local application measurements and AWS deployment measurements demonstrate that task-specific model selection can substantially reduce typical SQL generation latency.
+
+The extended benchmark nevertheless recorded a six-percentage-point difference in provisional reviewed correctness between the general-purpose model and the specialized model. The deployment decision therefore represents a latency–correctness trade-off, not a claim of model equivalence.
+
+The existing SQL guardrails, deterministic DuckDB execution and general-purpose analytical correction loop remain unchanged. These mechanisms do not guarantee detection of every semantically incorrect SQL statement.
+
+Production timing logs confirm operational routing but do not independently establish numerical correctness for every analytical request.
+
+### Rollback strategy
+
+Disable specialized SQL routing by removing or clearing `SQL_MODEL_NAME` in the production Lambda environment.
+
+The application will revert to the existing general-purpose model-selection and fallback architecture without requiring the routing implementation to be removed.
+
+### Future work
+
+Indicator discovery is now the largest measured production pipeline bottleneck.
+
+Further work should investigate:
+
+- Indicator discovery latency and caching opportunities.
+- Hosted inference latency variability.
+- Semantic correctness of complex analytical queries.
+- Persistent per-attempt benchmark adjudication.
+- Token usage and inference cost instrumentation.
+- Lambda initialization performance.
+- Centralized evaluation configuration.
+
+These improvements are deferred to separate feature branches.
+
+The model benchmarking and SQL routing implementation workstreams are closed. Further optimization should proceed independently.

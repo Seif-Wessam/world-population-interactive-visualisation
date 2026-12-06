@@ -146,3 +146,23 @@ python -m agentic_framework.evaluation.sql_benchmark
 ```
 
 Do not regenerate existing frozen fixtures for an exact repeat of the original experiment. Preparation requires MCP connectivity and Parquet support; generation requires the configured Hugging Face credentials. The original screening case file is retained; reproducing screening requires selecting that case file, a separate fixture directory and the six original models. Archive the raw JSONL, fixture snapshots and experiment configuration outside Git; the generated directories are ignored. The offline rescoring utility remains proposed, and the comparator still has limitations with indicator identity, aliases and required row ordering.
+
+
+## Production deployment outcome — December 2026
+
+The SQL generation benchmark has informed the implementation and deployment of task-specific model routing.
+
+Qwen3-Coder-30B-A3B-Instruct now handles initial SQL generation, while Qwen3-235B-A22B-Instruct-2507 remains the primary general-purpose model.
+
+Observed SQL generation latency:
+
+- Offline benchmark: 6.738 s to 0.982 s mean.
+- Local application: 7.846 s to 1.131 s mean.
+- AWS preproduction: 5.228 s to 1.148 s median.
+- AWS production: 1.091 s mean across eight routed requests.
+
+Local measured pipeline latency decreased by approximately 39.8%.
+
+The benchmark remains independent of production routing through explicit model selection and disabled fallback.
+
+The observed latency improvements do not establish general model correctness equivalence. See [decisions.md](decisions.md) for experimental methodology, correctness limitations, latency variability, deployment validation and rollback instructions.
