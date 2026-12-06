@@ -5,7 +5,11 @@ from agentic_framework.analytics import (
     create_connection,
     get_schema,
     inspect_tables,
+    execute_query,
+    MAX_ROWS,
 )
+
+import pytest
 
 
 def test_two_table_connection():
@@ -79,6 +83,102 @@ def test_two_table_connection():
         """).fetchone()[0]
 
         assert stored_value == 90000.0
+
+    finally:
+        con.close()
+
+
+def test_duckdb_resource_restrictions():
+
+    con = create_connection({
+        "observations": pd.DataFrame({
+            "value": [1, 2, 3],
+        }),
+    })
+
+    try:
+        memory, threads, external, temp_size = con.execute("""
+            SELECT
+                current_setting('memory_limit'),
+                current_setting('threads'),
+                current_setting('enable_external_access'),
+                current_setting('max_temp_directory_size')
+        """).fetchone()
+
+        assert memory in ("244.1 MiB", "256.0 MB", "256 MB")
+        assert threads == 2
+        assert external is False
+        assert temp_size in ("244.1 MiB", "256.0 MB", "256 MB")
+
+    finally:
+        con.close()
+
+
+def test_duckdb_resource_restrictions():
+
+    con = create_connection({
+        "observations": pd.DataFrame({
+            "value": [1, 2, 3],
+        }),
+    })
+
+    try:
+        memory, threads, external, temp_size = con.execute("""
+            SELECT
+                current_setting('memory_limit'),
+                current_setting('threads'),
+                current_setting('enable_external_access'),
+                current_setting('max_temp_directory_size')
+        """).fetchone()
+
+        assert memory in ("244.1 MiB", "256.0 MB", "256 MB")
+        assert threads == 2
+        assert external is False
+        assert temp_size in ("244.1 MiB", "256.0 MB", "256 MB")
+
+    finally:
+        con.close()
+
+
+def test_execute_query_accepts_maximum_rows():
+
+    con = create_connection({
+        "observations": pd.DataFrame({
+            "value": range(MAX_ROWS),
+        }),
+    })
+
+    try:
+        result = execute_query(
+            con,
+            "SELECT value FROM observations",
+            {"observations"},
+        )
+
+        assert len(result) == MAX_ROWS
+
+    finally:
+        con.close()
+
+
+def test_execute_query_rejects_oversized_results():
+
+    con = create_connection({
+        "observations": pd.DataFrame({
+            "value": range(MAX_ROWS + 1),
+        }),
+    })
+
+    try:
+        with pytest.raises(
+            ValueError,
+            match=f"Query returned more than {MAX_ROWS} rows",
+        ):
+            execute_query(
+                con,
+                "SELECT value FROM observations",
+                {"observations"},
+            )
 
     finally:
         con.close()

@@ -2,7 +2,7 @@
 
 ## 2026-12-06 — Initial screening and candidate selection
 
-**Status:** Initial screening completed; extended evaluation planned. No production routing decision has been made.
+**Status:** Initial screening completed. Historical record; see the extended experiment below for the subsequent routing decision.
 
 ### Motivation
 
@@ -79,54 +79,79 @@ The existing 9B fallback was faster (0.662 seconds mean) but failed all three re
 
 The other candidates are not advanced in this phase, based on their observed execution failures, unresolved results and/or latency. This is a screening decision, not a general ranking of the models.
 
-## Next experiment — 50-question comparison
+## 2026-12-06 — Extended SQL-generation benchmark
 
-**Status:** Planned.
+**Status:** Completed; Coder selected for routing implementation and integration validation, not unconditional production release.
 
-Evaluate the two selected models on 50 distinct analytical questions, including the initial cases where useful and a wider range of held-out questions. Repeat each question three times for each model:
+Source run: `benchmark_20261206_170942.jsonl`. The extended benchmark uses `sql_benchmark_cases_50.json`, frozen fixtures under `fixtures/extended_v1/`, and independent pandas reference calculations in `benchmark_ground_truth.py`. The two shortlisted models each attempted 50 questions three times (300 attempts, 150 per model). Five questions were reused from screening; the remaining 45 were new. Fallback was disabled, the production SQL prompt and guardrails were retained, and both models used the same frozen contexts. The runner evaluated models sequentially rather than interleaving them, so time-dependent provider effects cannot be excluded.
 
-**2 models × 50 distinct questions × 3 repetitions = 300 planned SQL-generation attempts.**
+During fixture preparation, Q09, Q16, Q21 and Q45 were replaced to avoid unsupported urban/rural disaggregation. Their analytical operations and categories were preserved. Production normalization was not relaxed for the benchmark.
 
-This is 150 attempts per model, not 300 distinct questions. Provider retries may increase the actual number of API calls.
+### Results
 
-Proposed coverage:
+| Metric | 235B-A22B | Coder 30B-A3B |
+| --- | ---: | ---: |
+| Attempts | 150 | 150 |
+| Automatically correct | 92 | 83 |
+| Automatically incorrect | 4 | 7 |
+| Review required | 48 | 53 |
+| SQL execution failures | 5 | 7 |
+| SQL generation failures | 1 | 0 |
+| Execution success | 144/150 (96.00%) | 143/150 (95.33%) |
+| Reviewed correct (provisional) | 142/150 (94.67%) | 133/150 (88.67%) |
+| Mean SQL generation latency (s) | 6.738 | 0.982 |
+| Median (s) | 3.621 | 0.918 |
+| P95 (s) | 10.862 | 1.379 |
+| Maximum (s) | 234.267 | 2.907 |
 
-| Category | Questions |
-| --- | ---: |
-| Single-value retrieval | 8 |
-| Time series | 6 |
-| Temporal change | 10 |
-| Aggregation and extrema | 8 |
-| Multi-country analysis | 6 |
-| Multi-indicator analysis | 8 |
-| Missing observations and edge cases | 4 |
-| **Total** | **50** |
+Raw counts and latency statistics were recomputed from the original JSONL. The reviewed counts are the previous adjudication totals, not a fresh exhaustive audit of every automatically accepted result. A per-attempt adjudication manifest has not yet been persisted; preserve the distinction between the automated dashboard and these provisional reviewed scores. The original logs remain unchanged.
 
-Before running the extended experiment:
+Coder achieved approximately 6.86x mean generation speedup (85.4% lower latency) and a 6-percentage-point lower provisional correctness rate. The latency metric includes provider retries and failed attempts. The 235B model experienced a 234.267-second outlier; even excluding that attempt its mean was approximately 5.21 seconds. These measurements characterize the hosted inference configurations, not intrinsic model speed.
 
-- The shortlisted models' screening reviews are resolved. Strengthen the comparator with tests for equivalent aliases, wide versus country-per-row layouts, missing values and ordered results. Use case-specific semantic mappings rather than blindly matching numerical values or column positions. Preserve the original logs and apply consistent review rules to all models.
-- Freeze the new cases, selected datasets, independent references, production prompt and guardrails before evaluation; record configuration and fixture versions.
-- Verify model-specific request compatibility and reasoning settings. Disable fallback for both models; record provider routing and retries.
-- Interleave the models where practical, retain original logs, and record first-attempt correctness and latency using the same definitions for both candidates.
-- Define acceptable correctness and reliability criteria before inspecting the extended results. Do not tune on held-out cases and then report them as independent validation.
+### Failure analysis and evaluator limitations
 
-Analyze confirmed accuracy, unresolved reviews, execution success, failure modes, per-category consistency, and mean/median/p95 latency. Use paired comparisons by question and account for the three repeated observations per question; do not treat all 150 attempts per model as independent questions. Build the pandas/Plotly report from the saved logs.
+- Q21/Q26: Coder confused percentage-point differences with relative percentage changes in four attempts.
+- Q37: all three Coder outputs omitted the country identifier despite returning the numerical values; one baseline output omitted requested percentage changes.
+- Q44: all three Coder attempts mixed indicator identities in percentage-change calculations; two baseline attempts were rejected for unauthorized table combinations.
+- Q48: all three Coder attempts and one baseline attempt generated prohibited nested SELECTs.
+- Q05/Q06/Q31: four Coder execution failures involved unauthorized LAG, trailing Markdown, or nested SELECTs.
+- Other baseline failures included Q30 provider unavailability, Q31 incorrect year attribution, and Q50 nested SELECTs.
+- Q41: both models returned correct year/indicator/value combinations in all three repetitions, but the comparator sorted by year without indicator identity, creating six false negatives. Equivalent aliases and wide/long layouts also triggered reviews. Required ranking order is not consistently enforced by the comparator.
 
-## Routing implementation — conditional next step
+Execution success is not semantic correctness. The 50 questions and three correlated repetitions do not establish general model equivalence. No acceptance threshold was preregistered. Future evaluation should retain a per-attempt review manifest, strengthen semantic comparisons and include new held-out cases. The current benchmark isolates initial SQL generation; it does not measure corrective loops, decomposition or final answers.
 
-The extended benchmark will provide evidence to decide whether the Coder model should handle initial SQL generation while the 235B model remains available for other analytical stages and potentially for recovery.
+### Decision: implement task-specific SQL routing
 
-A possible routing design is:
+Select `Qwen/Qwen3-Coder-30B-A3B-Instruct` for initial SQL generation in a separate `feature/sql-model-routing` branch. Keep `Qwen/Qwen3-235B-A22B-Instruct-2507` as the primary model for other stages and retain the existing general fallback policy. Introduce an optional SQL-specific model configuration, scoped to initial generation; when unset, preserve the existing runtime behavior. Define and test the recovery path for Coder failures without leaking model selection into subsequent calls. Keep production guardrails unchanged. Improve percentage-point, country identity and multi-indicator handling, and validate with new cases before deployment. Valid but semantically incorrect SQL cannot be reliably detected by syntax guardrails alone.
 
-```mermaid
-flowchart TD
-    A[Existing decomposition and discovery] --> B[Validated analytical context]
-    B --> C[Candidate SQL generation model]
-    C --> D[Existing SQL guard and DuckDB]
-    D --> E{Execution succeeds?}
-    E -->|Yes| F[Existing analytical controller]
-    E -->|No| G[Existing correction or recovery path]
-    G --> F
-```
+## 2026-12-06 — Local pre-routing baseline
 
-This is a proposed architecture, not an implemented change. Execution success alone does not establish semantic correctness. The final model and fallback policy will depend on extended benchmark results, integration tests, and end-to-end preproduction measurements, including whether additional correction attempts erase the latency benefit. Production routing should only change after these checks.
+**Status:** Five local runs collected; routed measurements pending.
+
+Source: local Dash console log, 22:36–22:37 CET, 6 December 2026. Application started using `python -m dash_app.app`; baseline branch reported as `main` in the experimental workflow. Record the exact commit SHA and effective model environment before comparison; these are not emitted in the supplied logs. The analytical scope was Egypt total population, 2000–2023, with absolute and percentage change. All five logged SQL statements implement equivalent endpoint calculations; final numerical outputs are not included in the console extract.
+
+| Stage (seconds) | Run 1 | Run 2 | Run 3 | Run 4 | Run 5 | Mean |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Decomposition | 4.353 | 2.507 | 1.689 | 4.468 | 4.264 | 3.456 |
+| Indicator discovery | 3.653 | 3.409 | 4.618 | 3.633 | 3.714 | 3.805 |
+| Retrieval | 0.555 | 0.600 | 0.507 | 0.584 | 3.495 | 1.148 |
+| Dataset normalization | 0.005 | 0.002 | 0.003 | 0.002 | 0.002 | 0.003 |
+| Metadata normalization | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 |
+| Scope verification | 0.001 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 |
+| Schema retrieval | 0.015 | 0.013 | 0.013 | 0.013 | 0.012 | 0.013 |
+| SQL generation | 6.463 | 5.706 | 8.025 | 5.720 | 13.316 | 7.846 |
+| Analysis loop | 4.177 | 3.034 | 2.777 | 3.561 | 2.450 | 3.200 |
+| Total measured stages | 19.222 | 15.271 | 17.632 | 17.981 | 27.253 | 19.472 |
+
+SQL generation represented 40.3% of the mean measured-stage sum. The nested LLM request timing is excluded to avoid double counting decomposition. The sum is not an independently measured end-to-end wall-clock latency. Run 1 is the first recorded request (a local cold request only if the process was freshly started); application startup and Lambda cold-start overhead are not measured. Runs 2–5 averaged 19.534 seconds in measured stages and 8.192 seconds in SQL generation.
+
+### Release validation plan
+
+1. Complete evaluation documentation, verify regression tests, archive frozen fixtures and raw logs outside Git, and merge benchmarking into `main` without deploying production.
+2. Create `feature/sql-model-routing`, implement stage-scoped selection and test context restoration, disabled routing, provider failures and existing fallback behavior.
+3. Repeat the same exact baseline question five times locally with routing enabled. Keep the environment and other stages fixed; record commit, model IDs, actual answers, correction attempts, timings and first/warm request classification. If the merged baseline differs materially, repeat the control on the same code with routing disabled.
+4. Repeat the five control and five routed requests on equivalent AWS preproduction infrastructure. Separate actual Lambda cold starts from warm requests and compare measured stage sums plus independent wall-clock latency where available.
+5. Verify known failure categories and new held-out questions; require correct outputs for the integration smoke tests and no regression in fallback/guardrail behavior before release. Record observed latency improvements, not projected savings.
+6. Merge and manually deploy production only after validation; run production smoke tests and retain a rollback path.
+
+Centralizing evaluation settings in `evaluation_config.toml`, fixture resumption and general-purpose stage evaluation are deferred to a separate change.
