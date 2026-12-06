@@ -1,0 +1,90 @@
+[
+    {
+        "id": "Q01",
+        "category": "single_value",
+        "question": "What was Egypt's total population in 2023?",
+        "selections": [
+            {
+                "database_id": "WB_WDI",
+                "indicator_id": "WB_WDI_SP_POP_TOTL",
+                "country_code": "EGY",
+                "start_year": 2023,
+                "end_year": 2023,
+                "metric": "total population"
+            }
+        ],
+        "operation": "value"
+    },
+    {
+        "id": "Q02",
+        "category": "time_series",
+        "question": "Show Switzerland's annual GDP per capita in current US dollars from 2015 to 2023.",
+        "selections": [
+            {
+                "database_id": "WB_WDI",
+                "indicator_id": "WB_WDI_NY_GDP_PCAP_CD",
+                "country_code": "CHE",
+                "start_year": 2015,
+                "end_year": 2023,
+                "metric": "GDP per capita in current US dollars"
+            }
+        ],
+        "operation": "series"
+    },
+    {
+        "id": "Q03",
+        "category": "aggregation",
+        "question": "Calculate France's average annual life expectancy at birth from 2000 to 2023.",
+        "selections": [
+            {
+                "database_id": "WB_WDI",
+                "indicator_id": "WB_WDI_SP_DYN_LE00_IN",
+                "country_code": "FRA",
+                "start_year": 2000,
+                "end_year": 2023,
+                "metric": "life expectancy at birth"
+            }
+        ],
+        "operation": "mean"
+    },
+    {
+        "id": "Q04",
+        "category": "temporal_comparison",
+        "question": "Calculate Egypt's absolute and percentage population change between 2000 and 2023.",
+        "selections": [
+            {
+                "database_id": "WB_WDI",
+                "indicator_id": "WB_WDI_SP_POP_TOTL",
+                "country_code": "EGY",
+                "start_year": 2000,
+                "end_year": 2023,
+                "metric": "total population"
+            }
+        ],
+        "operation": "change"
+    },
+    {
+        "id": "Q05",
+        "category": "multi_country",
+        "question": "Compare Egypt and France's GDP per capita in current US dollars in 2010 and 2023, including the percentage change for each country.",
+        "selections": [
+            {
+                "database_id": "WB_WDI",
+                "indicator_id": "WB_WDI_NY_GDP_PCAP_CD",
+                "country_code": "EGY",
+                "start_year": 2010,
+                "end_year": 2023,
+                "metric": "GDP per capita in current US dollars"
+            },
+            {
+                "database_id": "WB_WDI",
+                "indicator_id": "WB_WDI_NY_GDP_PCAP_CD",
+                "country_code": "FRA",
+                "start_year": 2010,
+                "end_year": 2023,
+                "metric": "GDP per capita in current US dollars"
+            }
+        ],
+        "operation": "country_change"
+    }
+]

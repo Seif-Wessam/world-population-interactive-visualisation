@@ -226,4 +226,8 @@ __marimo__/
 ingestion/github-permissions-policy.json
 ingestion/github-trust-policy.json
 
+# SQL benchmark generated artifacts
+agentic_framework/evaluation/fixtures/
+agentic_framework/evaluation/results/
+
 *.csv
