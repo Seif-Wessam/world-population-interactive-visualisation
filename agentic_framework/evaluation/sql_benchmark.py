@@ -18,19 +18,15 @@ from agentic_framework.analytics import (
 
 BASE_DIR = Path(__file__).parent
 
-CASES_PATH = BASE_DIR / "sql_benchmark_cases.json"
-FIXTURES_DIR = BASE_DIR / "fixtures"
+CASES_PATH = BASE_DIR / "sql_benchmark_cases_50.json"
+FIXTURES_DIR = BASE_DIR / "fixtures" / "extended_v1"
 RESULTS_DIR = BASE_DIR / "results"
 
 APPROVED_TABLES = {"observations", "indicators"}
 
 MODELS = [
     "Qwen/Qwen3-235B-A22B-Instruct-2507",
-    "LiquidAI/LFM3-1.7B",
-    "meta-llama/Llama-3.2-3B-Instruct",
-    "google/gemma-3-4b-it",
     "Qwen/Qwen3-Coder-30B-A3B-Instruct",
-    "Qwen/Qwen3.5-9B",
 ]
 
 REPETITIONS = 3

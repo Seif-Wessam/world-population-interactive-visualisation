@@ -24,104 +24,21 @@ from agentic_framework.analytics import (
     get_schema,
 )
 
+from agentic_framework.evaluation.benchmark_ground_truth import (
+    calculate_expected,
+)
+
 
 BASE_DIR = Path(__file__).parent
 
-CASES_PATH = BASE_DIR / "sql_benchmark_cases.json"
+CASES_PATH = BASE_DIR / "sql_benchmark_cases_50.json"
 
-FIXTURES_DIR = BASE_DIR / "fixtures"
+FIXTURES_DIR = BASE_DIR / "fixtures" / "extended_v1"
 
 APPROVED_TABLES = {"observations", "indicators"}
 
 
 # prepare the deterministic results of the SQL benchmark cases for testing
-def calculate_expected(case, observations):
-
-    operation = case["operation"]
-
-    if operation == "value":
-
-        assert len(observations) == 1
-
-        value = observations.iloc[0]["value"]
-
-        if pd.isna(value):
-            raise ValueError("Missing reference value.")
-
-        return pd.DataFrame({
-            "value": [value]
-        })
-
-    if operation == "series":
-
-        return (
-            observations[["year", "value"]]
-            .sort_values("year")
-            .reset_index(drop=True)
-        )
-
-    if operation == "mean":
-
-        return pd.DataFrame({
-            "mean": [observations["value"].mean()]
-        })
-
-    if operation == "change":
-
-        selection = case["selections"][0]
-
-        values = observations.set_index("year")["value"]
-
-        start = values.loc[selection["start_year"]]
-        end = values.loc[selection["end_year"]]
-
-        if pd.isna(start) or pd.isna(end):
-            raise ValueError("Missing endpoint value.")
-
-        return pd.DataFrame({
-            "absolute_change": [end - start],
-            "percentage_change": [
-                100 * (end - start) / start
-                if start != 0 else None
-            ],
-        })
-
-    if operation == "country_change":
-
-        records = []
-
-        for selection in case["selections"]:
-
-            country = selection["country_code"]
-
-            values = (
-                observations.loc[
-                    observations["country_iso3"] == country
-                ]
-                .set_index("year")["value"]
-            )
-
-            start = values.loc[selection["start_year"]]
-            end = values.loc[selection["end_year"]]
-
-            if pd.isna(start) or pd.isna(end):
-                raise ValueError("Missing endpoint value.")
-
-            records.append({
-                "country_iso3": country,
-                "start_value": start,
-                "end_value": end,
-                "percentage_change": (
-                    100 * (end - start) / start
-                    if start != 0 else None
-                ),
-            })
-
-        return pd.DataFrame(records)
-
-    raise ValueError(
-        f"Unsupported operation: {operation}"
-    )
 
 
 #MCP preparation and fixture preparation
@@ -131,7 +48,7 @@ async def prepare_benchmark():
         CASES_PATH.read_text(encoding="utf-8")
     )
 
-    FIXTURES_DIR.mkdir(exist_ok=True)
+    FIXTURES_DIR.mkdir(parents=True, exist_ok=True)
 
     async with Client(MCP_URL, mode="legacy") as client:
 
