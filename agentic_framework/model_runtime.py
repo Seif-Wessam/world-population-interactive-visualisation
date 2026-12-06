@@ -93,16 +93,27 @@ _active_model: ContextVar[str | None] = ContextVar(
     "active_analysis_model",
     default=None,
 )
+_allow_fallback: ContextVar[bool] = ContextVar(
+    "allow_model_fallback",
+    default=True,
+)
 
 
 @contextmanager
-def model_session():
+def model_session(selected_model: str | None = None,
+                  allow_fallback: bool = True):
     """Keep model selection within one analytical question."""
-    token = _active_model.set(model)
+    model_token = _active_model.set(
+        selected_model or model
+    )
+    fallback_token = _allow_fallback.set(
+        allow_fallback
+    )
     try:
         yield
     finally:
-        _active_model.reset(token)
+        _allow_fallback.reset(fallback_token)
+        _active_model.reset(model_token)
 
 
 def _create_completion_with_retries(**kwargs):
@@ -195,7 +206,8 @@ def create_completion(**kwargs):
     request = _request_for_model(kwargs, selected_model)
 
     can_switch = (
-        selected_model == model
+        _allow_fallback.get()
+        and selected_model == model
         and bool(fallback_model)
         and fallback_model != model
     )
