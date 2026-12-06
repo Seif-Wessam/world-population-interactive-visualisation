@@ -230,4 +230,10 @@ ingestion/github-trust-policy.json
 agentic_framework/evaluation/fixtures/
 agentic_framework/evaluation/results/
 
+# Performance experiment logs
+preprod_baseline*.txt
+preprod_routed*.txt
+prod_baseline*.txt
+prod_routed*.txt
+
 *.csv
