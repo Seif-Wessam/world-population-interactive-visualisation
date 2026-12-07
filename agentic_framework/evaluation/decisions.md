@@ -1,6 +1,6 @@
 # Evaluation decisions
 
-## 2026-12-06 — Initial screening and candidate selection
+## 2026-12-06 - Initial screening and candidate selection
 
 **Status:** Initial screening completed. Historical record; see the extended experiment below for the subsequent routing decision.
 
@@ -79,7 +79,7 @@ The existing 9B fallback was faster (0.662 seconds mean) but failed all three re
 
 The other candidates are not advanced in this phase, based on their observed execution failures, unresolved results and/or latency. This is a screening decision, not a general ranking of the models.
 
-## 2026-12-06 — Extended SQL-generation benchmark
+## 2026-12-06 - Extended SQL-generation benchmark
 
 **Status:** Completed; Coder selected for routing implementation and integration validation, not unconditional production release.
 
@@ -124,7 +124,7 @@ Execution success is not semantic correctness. The 50 questions and three correl
 
 Select `Qwen/Qwen3-Coder-30B-A3B-Instruct` for initial SQL generation in a separate `feature/sql-model-routing` branch. Keep `Qwen/Qwen3-235B-A22B-Instruct-2507` as the primary model for other stages and retain the existing general fallback policy. Introduce an optional SQL-specific model configuration, scoped to initial generation; when unset, preserve the existing runtime behavior. Define and test the recovery path for Coder failures without leaking model selection into subsequent calls. Keep production guardrails unchanged. Improve percentage-point, country identity and multi-indicator handling, and validate with new cases before deployment. Valid but semantically incorrect SQL cannot be reliably detected by syntax guardrails alone.
 
-## 2026-12-06 — Local pre-routing baseline
+## 2026-12-06 - Local pre-routing baseline
 
 **Status:** Five local runs collected; routed measurements pending.
 
@@ -158,7 +158,7 @@ Centralizing evaluation settings in `evaluation_config.toml`, fixture resumption
 
 
 
-## 2026-12-06 — SQL model routing: implementation and production release
+## 2026-12-06 - SQL model routing: implementation and production release
 
 **Status:** Deployed to production; routing and latency verified.
 
@@ -289,3 +289,69 @@ Further work should investigate:
 These improvements are deferred to separate feature branches.
 
 The model benchmarking and SQL routing implementation workstreams are closed. Further optimization should proceed independently.
+
+
+## 2026-12-07 - SQL prompt optimization: percentage-point calculations
+
+**Status:** Benchmark completed; prompt modification accepted for integration.
+
+### Hypothesis
+
+The extended SQL benchmark identified recurring confusion between percentage-point changes and relative percentage changes in Q21 and Q26.
+
+The production SQL-generation prompt was extended to explicitly distinguish the two operations, including a numerical example. No model, execution guardrail or analytical architecture changes were introduced.
+
+### Methodology
+
+The original and modified prompts were evaluated using Qwen3-Coder-30B-A3B-Instruct on the same 50 benchmark questions, with three repetitions per question.
+
+Source runs:
+
+- Original: `benchmark_20261206_170942.jsonl`
+- Modified: `benchmark_20261207_070615.jsonl`
+
+Each experiment contains 150 Coder attempts. Frozen reference results, generation settings and execution restrictions were retained.
+
+### Results
+
+| Metric | Original | Modified |
+|---|---:|---:|
+| Automatically correct | 83 | 89 |
+| Review required | 53 | 54 |
+| Automatically incorrect | 7 | 4 |
+| SQL execution failures | 7 | 3 |
+| Reviewed correctness | 133/150 | 141/150 |
+| Reviewed correctness rate | 88.67% | 94.00% |
+| Execution success | 95.33% | 98.00% |
+| Mean SQL latency | 0.982 s | 0.941 s |
+| Median SQL latency | 0.918 s | 0.911 s |
+| Q21/Q26 reviewed correctness | 2/6 | 5/6 |
+
+Review accepts equivalent aliases and output layouts while requiring correct numerical results and preservation of analytical identities. Q41 results were verified by year and indicator identity, correcting the known comparator false negatives. Raw benchmark logs remain unchanged.
+
+### Targeted failure analysis
+
+The original prompt produced four instances of confusion between percentage-point differences and relative percentage changes across Q21 and Q26.
+
+The modified prompt eliminated this specific error in the six targeted attempts.
+
+The remaining Q26 failure reversed the subtraction order, returning −35.905443 rather than +35.905443 percentage points.
+
+### Remaining limitations
+
+- Q05: two attempts omitted country identifiers.
+- Q26: one attempt reversed subtraction operands.
+- Q44: three attempts incorrectly separated indicator-specific calculations.
+- Q48: three attempts generated prohibited nested SELECT statements.
+
+The observed reviewed correctness improvement was 5.33 percentage points. Execution success increased by 2.67 percentage points, with no observed latency penalty.
+
+The experiment reused known benchmark questions, and generation remains stochastic. Therefore, the results demonstrate improvement on this benchmark rather than generalization to unseen questions or a causal improvement in every analytical category.
+
+### Decision
+
+Retain the percentage-point clarification in `generate_sql()`.
+
+Restore the benchmark's original two-model configuration before merging the prompt change into `main`.
+
+Other identified failure categories will be addressed through separate controlled experiments. Preserve the current SQL guardrails and model-routing architecture.

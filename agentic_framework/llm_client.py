@@ -460,6 +460,12 @@ def generate_sql(
     - Calculate absolute change as end_value - start_value.
     - Calculate percentage change as
     100.0 * (end_value - start_value) / NULLIF(start_value, 0).
+    - Distinguish percentage-point change from relative percentage change.
+    - For percentage-point change between percentage-valued observations,
+    calculate end_value - start_value.
+    - Do not divide by the starting value when calculating percentage points.
+    - For example, an increase from 20% to 60% represents a change of
+    40 percentage points, but a relative percentage change of 200%.
     - If a requested year's value is missing, preserve NULL.
     Do not silently substitute another year.
 
