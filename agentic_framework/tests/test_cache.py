@@ -71,26 +71,27 @@ def patch_mcp_connection(monkeypatch):
 
 
 @pytest.mark.parametrize("OBS_VALUE, value_1, value_2, expected_output_value", 
-                        [
-                            (   
-                                4.7,
-                                4.5,
-                                4.7,
-                                4.7,
-                            ),
-                            (
-                                4.5,
-                                4.5,
-                                4.7,
-                                4.5,
-                            ),
-                            (
-                                4.9,
-                                4.5,
-                                4.7,
-                                4.9,
-                            ),
-                        ])
+                            [
+                                (   
+                                    4.7,
+                                    4.5,
+                                    4.7,
+                                    4.7,
+                                ),
+                                (
+                                    4.5,
+                                    4.5,
+                                    4.7,
+                                    4.5,
+                                ),
+                                (
+                                    4.9,
+                                    4.5,
+                                    4.7,
+                                    4.9,
+                                ),
+                            ]
+                        )
 @pytest.mark.asyncio
 async def test_correct_conflicts( 
                                 OBS_VALUE, 
