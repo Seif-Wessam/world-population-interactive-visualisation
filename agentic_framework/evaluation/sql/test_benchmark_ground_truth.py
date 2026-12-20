@@ -4,9 +4,9 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from agentic_framework.evaluation.benchmark_ground_truth import calculate_expected
+from agentic_framework.evaluation.sql.benchmark_ground_truth import calculate_expected
 
-CASES = json.loads(Path(__file__).with_name('sql_benchmark_cases_50.json').read_text(encoding='utf-8'))
+CASES = json.loads((Path(__file__).resolve().parents[1] / 'cases' / 'sql_benchmark_cases_50.json').read_text(encoding='utf-8'))
 
 
 def observations_for(case):

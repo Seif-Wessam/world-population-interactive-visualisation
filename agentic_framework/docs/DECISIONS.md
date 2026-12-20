@@ -76,7 +76,7 @@
 **Status:** Initial evaluation scripts exist; no fixed published accuracy claim.  
 **Context:** A valid SQL query can still produce a wrong answer; WDI S3 population and live Data360 data can differ in definition, revision or coverage.  
 **Decision:** Test the SQL transformation layer against known/reference queries and separately examine MCP retrieval and cross-source comparisons.  
-**Implementation:** `evaluation/text_to_sql_benchmark.py`, `evaluation/live_mcp_vs_s3.py`, and other experimental scripts; unit and integration test modules.  
+**Implementation:** `evaluation/sql/text_to_sql_benchmark.py`, `evaluation/integration/live_mcp_vs_s3.py`, and other experimental scripts; unit and integration test modules.  
 **Alternatives:** Check only that queries execute, or assume existing S3 values are universal ground truth.  
 **Trade-offs:** Reference cases require curated source snapshots, documented semantics and controlled model/provider versions. Any live results are observations, not guarantees.  
 **Revisit when:** Producing versioned benchmark reports and confidence statistics.
