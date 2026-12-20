@@ -33,7 +33,7 @@ class ModelUnavailableError(RuntimeError):
 load_dotenv(Path(__file__).with_name(".env"))
 
 # 2. Load environment variables from the parent directory's .env
-model = os.getenv("MODEL_NAME", "Qwen/Qwen3.5-9B")
+model = os.getenv("MODEL_NAME", "Qwen/Qwen3-235B-A22B-Instruct-2507")
 fallback_model = os.getenv("FALLBACK_MODEL_NAME", "").strip()
 sql_model = os.getenv("SQL_MODEL_NAME", "").strip()
 
