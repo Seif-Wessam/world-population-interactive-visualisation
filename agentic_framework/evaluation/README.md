@@ -1,4 +1,10 @@
-# SQL generation evaluation
+# Evaluation framework
+
+Evaluation code is organized by analytical stage: `sql/` contains SQL-generation benchmarks and reporting, `discovery/` contains indicator generalisation evaluation, `integration/` contains multi-indicator and MCP-versus-S3 evaluations, and `cases/` holds reusable benchmark inputs. New decomposition evaluation code can live in `decomposition/`.
+
+Existing generated SQL artifacts deliberately remain at `evaluation/fixtures/` and `evaluation/results/` (both ignored by Git), so previously frozen datasets and benchmark logs remain usable after this refactor. No regeneration or migration is required.
+
+## SQL generation evaluation
 
 This directory contains the evaluation framework for the World Bank AI analyst. Its purpose is to measure first-attempt SQL correctness, execution reliability and generation latency independently of the other stages of the analytical pipeline, before introducing task-specific model routing.
 
@@ -30,13 +36,13 @@ flowchart TD
 
 | Module | Responsibility |
 | --- | --- |
-| `sql_benchmark_cases.json` / `sql_benchmark_cases_50.json` | Defines questions, categories, manually selected indicators, countries, time ranges and reference calculation operations. |
-| `benchmark_ground_truth.py` | Independent pandas reference calculations. |
-| `test_benchmark_ground_truth.py` | Offline reference-calculation tests. |
-| `prepare_sql_benchmark.py` | Retrieves observations and metadata through MCP, normalizes and validates them, calculates expected results in pandas and writes frozen fixtures. |
-| `sql_benchmark.py` | Loads fixtures, iterates over models, questions and repetitions, times SQL generation, executes queries, compares results and writes structured logs. |
+| `cases/sql_benchmark_cases.json` / `cases/sql_benchmark_cases_50.json` | Defines questions, categories, manually selected indicators, countries, time ranges and reference calculation operations. |
+| `sql/benchmark_ground_truth.py` | Independent pandas reference calculations. |
+| `sql/test_benchmark_ground_truth.py` | Offline reference-calculation tests. |
+| `sql/prepare_sql_benchmark.py` | Retrieves observations and metadata through MCP, normalizes and validates them, calculates expected results in pandas and writes frozen fixtures. |
+| `sql/sql_benchmark.py` | Loads fixtures, iterates over models, questions and repetitions, times SQL generation, executes queries, compares results and writes structured logs. |
 | `reevaluate_benchmark.py` | Offline rescoring of review cases using stored actual and expected results (proposed utility; no new inference required). |
-| `benchmark_report.py` | Planned reporting layer for pandas summaries and interactive Plotly visualizations. |
+| `sql/benchmark_report.py` | Planned reporting layer for pandas summaries and interactive Plotly visualizations. |
 | `decisions.md` | Records experiments, model selection rationale, limitations and routing decision criteria. |
 
 The benchmark also imports the following production modules from `agentic_framework`:
@@ -59,7 +65,7 @@ Each case specifies an ID, question, analytical category, selected datasets and 
 From the repository root, with the project dependencies installed:
 
 ```powershell
-python -m agentic_framework.evaluation.prepare_sql_benchmark
+python -m agentic_framework.evaluation.sql.prepare_sql_benchmark
 ```
 
 For each question, the preparation script retrieves all required datasets, validates their scope, combines observations and metadata, creates the analytical schema and calculates the reference answer in pandas. It does not call an LLM.
@@ -79,10 +85,10 @@ Additional raw and metadata files are produced for questions requiring multiple 
 
 ### 3. Run the benchmark
 
-Configure `MODELS` and `REPETITIONS` in `sql_benchmark.py`. Configure `HF_TOKEN` using the project's existing environment setup; never commit credentials.
+Configure `MODELS` and `REPETITIONS` in `sql/sql_benchmark.py`. Configure `HF_TOKEN` using the project's existing environment setup; never commit credentials.
 
 ```powershell
-python -m agentic_framework.evaluation.sql_benchmark
+python -m agentic_framework.evaluation.sql.sql_benchmark
 ```
 
 For each model, question and repetition, the benchmark loads the frozen context, creates a DuckDB connection, explicitly selects the model with fallback disabled, times `generate_sql()`, validates and executes the query, and compares the returned data with the reference result. Each attempt is appended to a timestamped `results/benchmark_*.jsonl` file.
@@ -137,12 +143,12 @@ See [decisions.md](decisions.md) for the initial screening results and the plann
 
 ## Current configuration and reproduction
 
-Both preparation and execution currently use `sql_benchmark_cases_50.json` and `fixtures/extended_v1/`. The runner selects the two shortlisted models and three repetitions in Python; the TOML configuration is deferred. For a fresh preparation, run the offline tests first:
+Both preparation and execution currently use `cases/sql_benchmark_cases_50.json` and `fixtures/extended_v1/`. The runner selects the two shortlisted models and three repetitions in Python; the TOML configuration is deferred. For a fresh preparation, run the offline tests first:
 
 ```powershell
-python -m pytest agentic_framework/evaluation/test_benchmark_ground_truth.py -q
-python -m agentic_framework.evaluation.prepare_sql_benchmark
-python -m agentic_framework.evaluation.sql_benchmark
+python -m pytest agentic_framework/evaluation/sql/test_benchmark_ground_truth.py -q
+python -m agentic_framework.evaluation.sql.prepare_sql_benchmark
+python -m agentic_framework.evaluation.sql.sql_benchmark
 ```
 
 Do not regenerate existing frozen fixtures for an exact repeat of the original experiment. Preparation requires MCP connectivity and Parquet support; generation requires the configured Hugging Face credentials. The original screening case file is retained; reproducing screening requires selecting that case file, a separate fixture directory and the six original models. Archive the raw JSONL, fixture snapshots and experiment configuration outside Git; the generated directories are ignored. The offline rescoring utility remains proposed, and the comparator still has limitations with indicator identity, aliases and required row ordering.

@@ -355,3 +355,58 @@ Retain the percentage-point clarification in `generate_sql()`.
 Restore the benchmark's original two-model configuration before merging the prompt change into `main`.
 
 Other identified failure categories will be addressed through separate controlled experiments. Preserve the current SQL guardrails and model-routing architecture.
+## 2026-12-22 - Decomposition model routing and prompt optimization
+
+**Status:** Comparative benchmark completed; retain the general-purpose decomposition model. Revised prompt selected provisionally, pending latency comparison and scope-classification regression tests. No production deployment is implied.
+
+### Methodology
+
+The decomposition benchmark reuses the 50 questions and expected selections from `cases/sql_benchmark_cases_50.json`. Both `Qwen/Qwen3-235B-A22B-Instruct-2507` and `Qwen/Qwen3-Coder-30B-A3B-Instruct` were evaluated once per question with the original prompt and once with the revised prompt (200 observations across the two completed experiments). Model selection was scoped using `model_session()`, with fallback disabled.
+
+The automated comparator uses order-independent sets of normalized measurement, ISO3 country, start-year and end-year tuples. Manual review distinguishes equivalent metric descriptions from missing qualifiers or genuine extraction errors. Set comparison does not detect duplicated identical requirements. This benchmark focuses on decomposition, not downstream indicator discovery or full scope-classification coverage.
+
+The revised prompt strengthens explicit measurement qualifiers, separates analytical operations from measurements, distinguishes scope from reported-data availability and reinforces supported-request consistency. The benchmark was also extended to retain decomposition status and handle observed validation exceptions at question level. An interrupted revised-prompt run exposed a trailing Markdown fence causing JSON parsing failure; it is not included in the completed-run statistics.
+
+### Results
+
+| Metric | 235B original | 235B v2 | Coder original | Coder v2 |
+| --- | ---: | ---: | ---: | ---: |
+| Exact matches | 37/50 | 39/50 | 20/50 | 26/50 |
+| Exact-match accuracy | 74% | 78% | 40% | 52% |
+| Reviewed semantic accuracy (provisional) | 48/50 (96%) | 50/50 (100%) | 28/50 (56%) | Not adjudicated |
+| Empty decompositions | 1 | 0 | 9 | Not reported |
+| Mean decomposition latency (s) | 2.889 | Not reported | 0.899 | Not reported |
+| Median decomposition latency (s) | 2.436 | Not reported | 0.833 | Not reported |
+
+The original Coder experiment reduced mean decomposition latency by approximately 69% (3.21x speedup), but at a substantial observed reliability cost. Revised-prompt latency has not yet been compared; no claim of unchanged latency is made.
+
+### Paired analysis
+
+The same question IDs were paired across prompt versions for each model. Exact two-sided McNemar tests were calculated from the discordant pairs.
+
+| Outcome | 235B | Coder |
+| --- | ---: | ---: |
+| Incorrect to correct | 2 | 10 |
+| Correct to incorrect | 0 | 4 |
+| Remained correct | 37 | 16 |
+| Remained incorrect | 11 | 20 |
+| Net accuracy change | +4 pp | +12 pp |
+| Exact two-sided p-value | 0.5000 | 0.1796 |
+
+Neither observed increase is statistically significant at the 5% threshold. The tests are exploratory: the prompt was revised using these same questions, some questions are related, and there was only one completed run per prompt/model configuration. Generalization and run-to-run reliability have not been established.
+
+### Qualitative findings
+
+- The original 235B model's 13 exact-match failures included 11 contextually equivalent metric descriptions, one loss of currency specificity (Q32), and one empty decomposition (Q47).
+- Under v2, Q32 and Q47 became exact matches. The 11 remaining mismatches (Q10, Q11, Q12, Q17, Q21, Q24, Q26, Q29, Q31, Q40 and Q45) were judged equivalent in context; country, year boundaries and distinct requirement coverage matched the fixtures.
+- The original Coder model's 30 exact-match failures included eight contextually equivalent mismatches, 12 currency omissions, one aggregation-related metric description and nine empty decompositions. Although v2 improved net exact-match accuracy, four previously correct outputs regressed. Full semantic adjudication of Coder v2 is not available.
+- The provisional semantic assessments accept equivalent descriptions in context and do not establish correct downstream indicator selection. Q47 tests unavailable observations through 2030; the desired scope behavior must remain consistent with the application policy.
+
+### Decision
+
+Retain `Qwen/Qwen3-235B-A22B-Instruct-2507` for question decomposition. Do not introduce Coder routing for this stage on the current evidence. Preserve specialized Coder routing for initial SQL generation; this experiment does not change other stage-specific decisions.
+
+Prefer prompt v2 for decomposition subject to comparing its latency against the original and passing existing scope-classification and regression tests. Record the final validation before release; do not interpret 100% reviewed semantic accuracy on the development benchmark as a general reliability guarantee. Stop further decomposition prompt optimization unless new evidence justifies it.
+
+Keep original result files separately from revised results. The notebook records the exploratory analysis, and the benchmark supports structured outputs for future comparisons. Generated results remain outside Git; retain the raw files locally or in the experiment archive.
+

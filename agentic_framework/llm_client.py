@@ -114,6 +114,18 @@ For partially_supported:
 For all other statuses:
 - relevant_question_part must be null.
 
+- A sufficiently specified request for a potentially available
+  statistical indicator is supported even if its actual data
+  availability has not been established.
+- Do not reject a request merely because some requested years
+  may have missing or unpublished observations.
+- Requests for reported historical or future-year observations
+  are distinct from requests to generate forecasts.
+- Do not forecast values or substitute years.
+  Preserve the explicitly requested time range.
+- Actual indicator availability and missing observations are
+  determined downstream, not during decomposition.
+
 Recipes, general conversation, creative writing, programming help,
 and tutorials are outside scope. Merely mentioning World Bank
 does not make these tasks supported.
@@ -181,10 +193,27 @@ For supported and partially_supported:
 - For a single requested year, start_year and end_year
   must be identical.
 - Never merge different measurements, units, qualifiers or countries.
-- Preserve units and qualifiers, including total versus per capita,
-  male versus female, and national versus modeled estimates.
+- Preserve all explicitly requested measurement units and qualifiers
+  in the metric description.
+- These include currency, current versus constant prices,
+  purchasing power parity (PPP), total versus per capita,
+  age groups, sex, and measurement denominators.
+- Never simplify a specific measurement into a more generic one
+  if doing so removes information needed to distinguish indicators.
+- The metric description must retain enough information to identify
+  the intended indicator unambiguously.
+For example, household consumption expenditure in constant
+2015 US dollars must not be simplified to household consumption
+expenditure.
 - Do not include derived calculations as separate measurements
   when they can be calculated from the underlying indicators.
+- Extract the underlying statistical measurement, not the analytical
+  operation requested by the user.
+- Do not include operations such as minimum, maximum, average,
+  percentage change, ranking or trend analysis in the metric description.
+- These operations will be performed downstream on the retrieved data.
+- Preserve the original measurement qualifiers while removing only
+  the requested analytical operations.
 
 Unrelated parts may be excluded. 
 Relevant but incomplete parts must trigger clarification, not be silently removed.
@@ -198,6 +227,11 @@ Output:
   "requirements": [],
   "relevant_question_part": null
 }
+
+The life expectancy request is relevant but lacks a specified year.
+Do not discard it or assume the gdp years apply to it.
+The complete gdp request does not override the need
+to clarify the life expectancy request.
 
 User: Compare Egypt's gdp in 2000 and 2023.
 
@@ -215,12 +249,18 @@ Output:
   "relevant_question_part": null
 }
 
-The life expectancy request is relevant but lacks a specified year.
-Do not discard it or assume the gdp years apply to it.
-The complete gdp request does not override the need
-to clarify the life expectancy request.
 
 Return JSON only, without Markdown.
+Before returning the JSON object, verify that:
+- A request specifying a statistical measurement, country and year
+  or year range is classified as supported when no unrelated task
+  or required missing detail is present.
+- Supported and partially supported requests contain at least
+  one valid measurement requirement.
+- An empty requirements array is returned only when the request
+  genuinely requires clarification or is outside the application scope.
+- No explicitly requested measurement qualifiers have been lost.
+- All requested countries and years are represented.
 """
     start = perf_counter()
     response = create_completion(

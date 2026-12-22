@@ -16,9 +16,9 @@ from agentic_framework.analytics import (
 )
 
 
-BASE_DIR = Path(__file__).parent
+BASE_DIR = Path(__file__).resolve().parents[1]
 
-CASES_PATH = BASE_DIR / "sql_benchmark_cases_50.json"
+CASES_PATH = BASE_DIR / "cases" / "sql_benchmark_cases_50.json"
 FIXTURES_DIR = BASE_DIR / "fixtures" / "extended_v1"
 RESULTS_DIR = BASE_DIR / "results"
 

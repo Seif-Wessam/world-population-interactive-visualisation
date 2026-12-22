@@ -138,7 +138,7 @@ A SQL query being syntactically valid is not enough. Tests and experiments cover
 3. **Numerical/semantic correctness:** Do results match independently specified reference calculations, including filters, missing values, sorting and aggregations?
 4. **Source comparability:** Where S3 population observations are compared with live MCP results, do definitions, indicator IDs, coverage, revisions and dimensions align?
 
-Available scripts include `evaluation/text_to_sql_benchmark.py`, `evaluation/live_mcp_vs_s3.py` and `evaluation/evaluate_multi_indicator.py`. A live two-indicator Egypt population/life-expectancy run for 2000–2023 passed a numerical comparison against independently retrieved MCP data (24 annual result rows). This is a single observed run, **not** a guaranteed accuracy level.
+Available scripts include `evaluation/sql/text_to_sql_benchmark.py`, `evaluation/integration/live_mcp_vs_s3.py` and `evaluation/integration/evaluate_multi_indicator.py`. A live two-indicator Egypt population/life-expectancy run for 2000–2023 passed a numerical comparison against independently retrieved MCP data (24 annual result rows). This is a single observed run, **not** a guaranteed accuracy level.
 
 ## 7. Limitations and safety boundaries
 

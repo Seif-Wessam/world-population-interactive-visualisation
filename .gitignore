@@ -237,3 +237,7 @@ prod_baseline*.txt
 prod_routed*.txt
 
 *.csv
+
+#decomposition benchmark json
+agentic_framework/evaluation/decomposition/decomposition_results.json
+agentic_framework/evaluation/decomposition/decomposition_prompt_v2.json

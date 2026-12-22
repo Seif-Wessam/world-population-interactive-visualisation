@@ -24,14 +24,14 @@ from agentic_framework.analytics import (
     get_schema,
 )
 
-from agentic_framework.evaluation.benchmark_ground_truth import (
+from agentic_framework.evaluation.sql.benchmark_ground_truth import (
     calculate_expected,
 )
 
 
-BASE_DIR = Path(__file__).parent
+BASE_DIR = Path(__file__).resolve().parents[1]
 
-CASES_PATH = BASE_DIR / "sql_benchmark_cases_50.json"
+CASES_PATH = BASE_DIR / "cases" / "sql_benchmark_cases_50.json"
 
 FIXTURES_DIR = BASE_DIR / "fixtures" / "extended_v1"
 
