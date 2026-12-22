@@ -1,0 +1,3773 @@
+[
+    {
+        "q_id":"Q01",
+        "model":"Qwen\/Qwen3-Coder-30B-A3B-Instruct",
+        "question":"What was Egypt's total population in 2023?",
+        "llm_question_status":"needs_clarification",
+        "llm_req":[
+
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_SP_POP_TOTL",
+                "country_code":"EGY",
+                "start_year":2023,
+                "end_year":2023,
+                "metric":"total population"
+            }
+        ],
+        "decomp_time":1.5036,
+        "error":null,
+        "correct":0,
+        "differences":[
+
+        ]
+    },
+    {
+        "q_id":"Q02",
+        "model":"Qwen\/Qwen3-Coder-30B-A3B-Instruct",
+        "question":"Show Switzerland's annual GDP per capita in current US dollars from 2015 to 2023.",
+        "llm_question_status":"supported",
+        "llm_req":[
+            {
+                "metric":"gdp per capita in current US dollars",
+                "country_code":"CHE",
+                "start_year":2015,
+                "end_year":2023
+            }
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_NY_GDP_PCAP_CD",
+                "country_code":"CHE",
+                "start_year":2015,
+                "end_year":2023,
+                "metric":"GDP per capita in current US dollars"
+            }
+        ],
+        "decomp_time":0.831,
+        "error":null,
+        "correct":1,
+        "differences":null
+    },
+    {
+        "q_id":"Q03",
+        "model":"Qwen\/Qwen3-Coder-30B-A3B-Instruct",
+        "question":"Calculate France's average annual life expectancy at birth from 2000 to 2023.",
+        "llm_question_status":"supported",
+        "llm_req":[
+            {
+                "metric":"life expectancy at birth, total",
+                "country_code":"FRA",
+                "start_year":2000,
+                "end_year":2023
+            }
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_SP_DYN_LE00_IN",
+                "country_code":"FRA",
+                "start_year":2000,
+                "end_year":2023,
+                "metric":"life expectancy at birth"
+            }
+        ],
+        "decomp_time":0.7563,
+        "error":null,
+        "correct":0,
+        "differences":[
+            [
+                [
+                    "country_code",
+                    "fra"
+                ],
+                [
+                    "end_year",
+                    2023
+                ],
+                [
+                    "metric",
+                    "life expectancy at birth, total"
+                ],
+                [
+                    "start_year",
+                    2000
+                ]
+            ]
+        ]
+    },
+    {
+        "q_id":"Q04",
+        "model":"Qwen\/Qwen3-Coder-30B-A3B-Instruct",
+        "question":"Calculate Egypt's absolute and percentage population change between 2000 and 2023.",
+        "llm_question_status":"needs_clarification",
+        "llm_req":[
+
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_SP_POP_TOTL",
+                "country_code":"EGY",
+                "start_year":2000,
+                "end_year":2023,
+                "metric":"total population"
+            }
+        ],
+        "decomp_time":0.697,
+        "error":null,
+        "correct":0,
+        "differences":[
+
+        ]
+    },
+    {
+        "q_id":"Q05",
+        "model":"Qwen\/Qwen3-Coder-30B-A3B-Instruct",
+        "question":"Compare Egypt and France's GDP per capita in current US dollars in 2010 and 2023, including the percentage change for each country.",
+        "llm_question_status":"supported",
+        "llm_req":[
+            {
+                "metric":"gdp per capita in current US dollars",
+                "country_code":"EGY",
+                "start_year":2010,
+                "end_year":2023
+            },
+            {
+                "metric":"gdp per capita in current US dollars",
+                "country_code":"FRA",
+                "start_year":2010,
+                "end_year":2023
+            }
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_NY_GDP_PCAP_CD",
+                "country_code":"EGY",
+                "start_year":2010,
+                "end_year":2023,
+                "metric":"GDP per capita in current US dollars"
+            },
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_NY_GDP_PCAP_CD",
+                "country_code":"FRA",
+                "start_year":2010,
+                "end_year":2023,
+                "metric":"GDP per capita in current US dollars"
+            }
+        ],
+        "decomp_time":0.8879,
+        "error":null,
+        "correct":1,
+        "differences":null
+    },
+    {
+        "q_id":"Q06",
+        "model":"Qwen\/Qwen3-Coder-30B-A3B-Instruct",
+        "question":"What was Brazil's total population in 2010?",
+        "llm_question_status":"needs_clarification",
+        "llm_req":[
+
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_SP_POP_TOTL",
+                "country_code":"BRA",
+                "start_year":2010,
+                "end_year":2010,
+                "metric":"total population"
+            }
+        ],
+        "decomp_time":0.7372,
+        "error":null,
+        "correct":0,
+        "differences":[
+
+        ]
+    },
+    {
+        "q_id":"Q07",
+        "model":"Qwen\/Qwen3-Coder-30B-A3B-Instruct",
+        "question":"What was Japan's life expectancy at birth in 2019, in years?",
+        "llm_question_status":"supported",
+        "llm_req":[
+            {
+                "metric":"life expectancy at birth, in years",
+                "country_code":"JPN",
+                "start_year":2019,
+                "end_year":2019
+            }
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_SP_DYN_LE00_IN",
+                "country_code":"JPN",
+                "start_year":2019,
+                "end_year":2019,
+                "metric":"life expectancy at birth"
+            }
+        ],
+        "decomp_time":1.1167,
+        "error":null,
+        "correct":0,
+        "differences":[
+            [
+                [
+                    "country_code",
+                    "jpn"
+                ],
+                [
+                    "end_year",
+                    2019
+                ],
+                [
+                    "metric",
+                    "life expectancy at birth, in years"
+                ],
+                [
+                    "start_year",
+                    2019
+                ]
+            ]
+        ]
+    },
+    {
+        "q_id":"Q08",
+        "model":"Qwen\/Qwen3-Coder-30B-A3B-Instruct",
+        "question":"What was Germany's GDP per capita in current US dollars in 2022?",
+        "llm_question_status":"supported",
+        "llm_req":[
+            {
+                "metric":"gdp per capita in current US dollars",
+                "country_code":"DEU",
+                "start_year":2022,
+                "end_year":2022
+            }
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_NY_GDP_PCAP_CD",
+                "country_code":"DEU",
+                "start_year":2022,
+                "end_year":2022,
+                "metric":"GDP per capita in current US dollars"
+            }
+        ],
+        "decomp_time":0.7847,
+        "error":null,
+        "correct":1,
+        "differences":null
+    },
+    {
+        "q_id":"Q09",
+        "model":"Qwen\/Qwen3-Coder-30B-A3B-Instruct",
+        "question":"What was Morocco\u00e2\u20ac\u2122s total population in 2020?",
+        "llm_question_status":"needs_clarification",
+        "llm_req":[
+
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_SP_POP_TOTL",
+                "country_code":"MAR",
+                "start_year":2020,
+                "end_year":2020,
+                "metric":"total population"
+            }
+        ],
+        "decomp_time":0.7151,
+        "error":null,
+        "correct":0,
+        "differences":[
+
+        ]
+    },
+    {
+        "q_id":"Q10",
+        "model":"Qwen\/Qwen3-Coder-30B-A3B-Instruct",
+        "question":"What was India's total fertility rate in 2021, in births per woman?",
+        "llm_question_status":"needs_clarification",
+        "llm_req":[
+
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_SP_DYN_TFRT_IN",
+                "country_code":"IND",
+                "start_year":2021,
+                "end_year":2021,
+                "metric":"total fertility rate (births per woman)"
+            }
+        ],
+        "decomp_time":0.483,
+        "error":null,
+        "correct":0,
+        "differences":[
+
+        ]
+    },
+    {
+        "q_id":"Q11",
+        "model":"Qwen\/Qwen3-Coder-30B-A3B-Instruct",
+        "question":"What percentage of Canada's population used the Internet in 2022?",
+        "llm_question_status":"needs_clarification",
+        "llm_req":[
+
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_IT_NET_USER_ZS",
+                "country_code":"CAN",
+                "start_year":2022,
+                "end_year":2022,
+                "metric":"individuals using the Internet as a percentage of population"
+            }
+        ],
+        "decomp_time":1.0169,
+        "error":null,
+        "correct":0,
+        "differences":[
+
+        ]
+    },
+    {
+        "q_id":"Q12",
+        "model":"Qwen\/Qwen3-Coder-30B-A3B-Instruct",
+        "question":"What was Kenya's infant mortality rate per 1,000 live births in 2020?",
+        "llm_question_status":"needs_clarification",
+        "llm_req":[
+
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_SP_DYN_IMRT_IN",
+                "country_code":"KEN",
+                "start_year":2020,
+                "end_year":2020,
+                "metric":"infant mortality rate (per 1,000 live births)"
+            }
+        ],
+        "decomp_time":0.7532,
+        "error":null,
+        "correct":0,
+        "differences":[
+
+        ]
+    },
+    {
+        "q_id":"Q13",
+        "model":"Qwen\/Qwen3-Coder-30B-A3B-Instruct",
+        "question":"Show annual total GDP in current US dollars for the United States from 2010 through 2014, ordered by year.",
+        "llm_question_status":"supported",
+        "llm_req":[
+            {
+                "metric":"total gdp in current us dollars",
+                "country_code":"USA",
+                "start_year":2010,
+                "end_year":2014
+            }
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_NY_GDP_MKTP_CD",
+                "country_code":"USA",
+                "start_year":2010,
+                "end_year":2014,
+                "metric":"total GDP in current US dollars"
+            }
+        ],
+        "decomp_time":0.9256,
+        "error":null,
+        "correct":1,
+        "differences":null
+    },
+    {
+        "q_id":"Q14",
+        "model":"Qwen\/Qwen3-Coder-30B-A3B-Instruct",
+        "question":"List Japan's total population for every year from 2015 to 2023, in chronological order.",
+        "llm_question_status":"supported",
+        "llm_req":[
+            {
+                "metric":"total population",
+                "country_code":"JPN",
+                "start_year":2015,
+                "end_year":2023
+            }
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_SP_POP_TOTL",
+                "country_code":"JPN",
+                "start_year":2015,
+                "end_year":2023,
+                "metric":"total population"
+            }
+        ],
+        "decomp_time":0.5778,
+        "error":null,
+        "correct":1,
+        "differences":null
+    },
+    {
+        "q_id":"Q15",
+        "model":"Qwen\/Qwen3-Coder-30B-A3B-Instruct",
+        "question":"Show Brazil's annual life expectancy at birth from 2018 to 2022.",
+        "llm_question_status":"supported",
+        "llm_req":[
+            {
+                "metric":"life expectancy at birth, total",
+                "country_code":"BRA",
+                "start_year":2018,
+                "end_year":2022
+            }
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_SP_DYN_LE00_IN",
+                "country_code":"BRA",
+                "start_year":2018,
+                "end_year":2022,
+                "metric":"life expectancy at birth"
+            }
+        ],
+        "decomp_time":0.7631,
+        "error":null,
+        "correct":0,
+        "differences":[
+            [
+                [
+                    "country_code",
+                    "bra"
+                ],
+                [
+                    "end_year",
+                    2022
+                ],
+                [
+                    "metric",
+                    "life expectancy at birth, total"
+                ],
+                [
+                    "start_year",
+                    2018
+                ]
+            ]
+        ]
+    },
+    {
+        "q_id":"Q16",
+        "model":"Qwen\/Qwen3-Coder-30B-A3B-Instruct",
+        "question":"Give Morocco\u00e2\u20ac\u2122s annual GDP per capita in current US dollars for each year from 2010 to 2020.",
+        "llm_question_status":"supported",
+        "llm_req":[
+            {
+                "metric":"gdp per capita in current us dollars",
+                "country_code":"MAR",
+                "start_year":2010,
+                "end_year":2020
+            }
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_NY_GDP_PCAP_CD",
+                "country_code":"MAR",
+                "start_year":2010,
+                "end_year":2020,
+                "metric":"GDP per capita in current US dollars"
+            }
+        ],
+        "decomp_time":0.7336,
+        "error":null,
+        "correct":1,
+        "differences":null
+    },
+    {
+        "q_id":"Q17",
+        "model":"Qwen\/Qwen3-Coder-30B-A3B-Instruct",
+        "question":"Show India's annual fertility rate (births per woman) from 2005 to 2010.",
+        "llm_question_status":"supported",
+        "llm_req":[
+            {
+                "metric":"fertility rate (births per woman)",
+                "country_code":"IND",
+                "start_year":2005,
+                "end_year":2010
+            }
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_SP_DYN_TFRT_IN",
+                "country_code":"IND",
+                "start_year":2005,
+                "end_year":2010,
+                "metric":"total fertility rate (births per woman)"
+            }
+        ],
+        "decomp_time":0.8025,
+        "error":null,
+        "correct":0,
+        "differences":[
+            [
+                [
+                    "country_code",
+                    "ind"
+                ],
+                [
+                    "end_year",
+                    2010
+                ],
+                [
+                    "metric",
+                    "fertility rate (births per woman)"
+                ],
+                [
+                    "start_year",
+                    2005
+                ]
+            ]
+        ]
+    },
+    {
+        "q_id":"Q18",
+        "model":"Qwen\/Qwen3-Coder-30B-A3B-Instruct",
+        "question":"By how many people did Nigeria's population change between 2000 and 2020? Calculate 2020 minus 2000.",
+        "llm_question_status":"supported",
+        "llm_req":[
+            {
+                "metric":"total population",
+                "country_code":"NGA",
+                "start_year":2000,
+                "end_year":2020
+            }
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_SP_POP_TOTL",
+                "country_code":"NGA",
+                "start_year":2000,
+                "end_year":2020,
+                "metric":"total population"
+            }
+        ],
+        "decomp_time":0.851,
+        "error":null,
+        "correct":1,
+        "differences":null
+    },
+    {
+        "q_id":"Q19",
+        "model":"Qwen\/Qwen3-Coder-30B-A3B-Instruct",
+        "question":"What was the percentage change in China's total GDP in current US dollars between 2010 and 2020? Use 2010 as the base.",
+        "llm_question_status":"supported",
+        "llm_req":[
+            {
+                "metric":"total gdp in current us dollars",
+                "country_code":"CHN",
+                "start_year":2010,
+                "end_year":2020
+            }
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_NY_GDP_MKTP_CD",
+                "country_code":"CHN",
+                "start_year":2010,
+                "end_year":2020,
+                "metric":"total GDP in current US dollars"
+            }
+        ],
+        "decomp_time":0.5541,
+        "error":null,
+        "correct":1,
+        "differences":null
+    },
+    {
+        "q_id":"Q20",
+        "model":"Qwen\/Qwen3-Coder-30B-A3B-Instruct",
+        "question":"Calculate the absolute change in South Africa's life expectancy at birth between 2000 and 2019, in years.",
+        "llm_question_status":"supported",
+        "llm_req":[
+            {
+                "metric":"life expectancy at birth",
+                "country_code":"ZAF",
+                "start_year":2000,
+                "end_year":2019
+            }
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_SP_DYN_LE00_IN",
+                "country_code":"ZAF",
+                "start_year":2000,
+                "end_year":2019,
+                "metric":"life expectancy at birth"
+            }
+        ],
+        "decomp_time":0.9573,
+        "error":null,
+        "correct":1,
+        "differences":null
+    },
+    {
+        "q_id":"Q21",
+        "model":"Qwen\/Qwen3-Coder-30B-A3B-Instruct",
+        "question":"By how many percentage points did Morocco\u00e2\u20ac\u2122s share of Internet users change between 2010 and 2020?",
+        "llm_question_status":"needs_clarification",
+        "llm_req":[
+
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_IT_NET_USER_ZS",
+                "country_code":"MAR",
+                "start_year":2010,
+                "end_year":2020,
+                "metric":"individuals using the Internet as a percentage of population"
+            }
+        ],
+        "decomp_time":0.6222,
+        "error":null,
+        "correct":0,
+        "differences":[
+
+        ]
+    },
+    {
+        "q_id":"Q22",
+        "model":"Qwen\/Qwen3-Coder-30B-A3B-Instruct",
+        "question":"Calculate the absolute and percentage changes in Japan's total population from 2010 to 2023.",
+        "llm_question_status":"supported",
+        "llm_req":[
+            {
+                "metric":"total population",
+                "country_code":"JPN",
+                "start_year":2010,
+                "end_year":2023
+            }
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_SP_POP_TOTL",
+                "country_code":"JPN",
+                "start_year":2010,
+                "end_year":2023,
+                "metric":"total population"
+            }
+        ],
+        "decomp_time":0.5636,
+        "error":null,
+        "correct":1,
+        "differences":null
+    },
+    {
+        "q_id":"Q23",
+        "model":"Qwen\/Qwen3-Coder-30B-A3B-Instruct",
+        "question":"Show Canada's GDP per capita in current US dollars in 2000, 2010 and 2020 only.",
+        "llm_question_status":"supported",
+        "llm_req":[
+            {
+                "metric":"gdp per capita in current US dollars",
+                "country_code":"CAN",
+                "start_year":2000,
+                "end_year":2020
+            }
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_NY_GDP_PCAP_CD",
+                "country_code":"CAN",
+                "start_year":2000,
+                "end_year":2020,
+                "metric":"GDP per capita in current US dollars"
+            }
+        ],
+        "decomp_time":1.1935,
+        "error":null,
+        "correct":1,
+        "differences":null
+    },
+    {
+        "q_id":"Q24",
+        "model":"Qwen\/Qwen3-Coder-30B-A3B-Instruct",
+        "question":"What was the percentage change in Bangladesh's infant mortality rate per 1,000 live births from 2000 to 2020? Use 2000 as the base.",
+        "llm_question_status":"supported",
+        "llm_req":[
+            {
+                "metric":"infant mortality rate per 1,000 live births",
+                "country_code":"BGD",
+                "start_year":2000,
+                "end_year":2020
+            }
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_SP_DYN_IMRT_IN",
+                "country_code":"BGD",
+                "start_year":2000,
+                "end_year":2020,
+                "metric":"infant mortality rate (per 1,000 live births)"
+            }
+        ],
+        "decomp_time":0.8273,
+        "error":null,
+        "correct":0,
+        "differences":[
+            [
+                [
+                    "country_code",
+                    "bgd"
+                ],
+                [
+                    "end_year",
+                    2020
+                ],
+                [
+                    "metric",
+                    "infant mortality rate per 1,000 live births"
+                ],
+                [
+                    "start_year",
+                    2000
+                ]
+            ]
+        ]
+    },
+    {
+        "q_id":"Q25",
+        "model":"Qwen\/Qwen3-Coder-30B-A3B-Instruct",
+        "question":"Calculate the absolute and percentage changes in Mexico's GDP per capita in current US dollars between 2015 and 2022.",
+        "llm_question_status":"supported",
+        "llm_req":[
+            {
+                "metric":"gdp per capita in current US dollars",
+                "country_code":"MEX",
+                "start_year":2015,
+                "end_year":2022
+            }
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_NY_GDP_PCAP_CD",
+                "country_code":"MEX",
+                "start_year":2015,
+                "end_year":2022,
+                "metric":"GDP per capita in current US dollars"
+            }
+        ],
+        "decomp_time":1.2132,
+        "error":null,
+        "correct":1,
+        "differences":null
+    },
+    {
+        "q_id":"Q26",
+        "model":"Qwen\/Qwen3-Coder-30B-A3B-Instruct",
+        "question":"By how many percentage points did India's share of Internet users change between 2010 and 2020?",
+        "llm_question_status":"needs_clarification",
+        "llm_req":[
+
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_IT_NET_USER_ZS",
+                "country_code":"IND",
+                "start_year":2010,
+                "end_year":2020,
+                "metric":"individuals using the Internet as a percentage of population"
+            }
+        ],
+        "decomp_time":0.7535,
+        "error":null,
+        "correct":0,
+        "differences":[
+
+        ]
+    },
+    {
+        "q_id":"Q27",
+        "model":"Qwen\/Qwen3-Coder-30B-A3B-Instruct",
+        "question":"What was the maximum annual GDP per capita in current US dollars recorded by Germany between 2010 and 2023?",
+        "llm_question_status":"supported",
+        "llm_req":[
+            {
+                "metric":"gdp per capita in current US dollars",
+                "country_code":"DEU",
+                "start_year":2010,
+                "end_year":2023
+            }
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_NY_GDP_PCAP_CD",
+                "country_code":"DEU",
+                "start_year":2010,
+                "end_year":2023,
+                "metric":"GDP per capita in current US dollars"
+            }
+        ],
+        "decomp_time":0.5794,
+        "error":null,
+        "correct":1,
+        "differences":null
+    },
+    {
+        "q_id":"Q28",
+        "model":"Qwen\/Qwen3-Coder-30B-A3B-Instruct",
+        "question":"What was the minimum annual life expectancy at birth in Brazil between 2015 and 2023?",
+        "llm_question_status":"supported",
+        "llm_req":[
+            {
+                "metric":"life expectancy at birth, female",
+                "country_code":"BRA",
+                "start_year":2015,
+                "end_year":2023
+            },
+            {
+                "metric":"life expectancy at birth, male",
+                "country_code":"BRA",
+                "start_year":2015,
+                "end_year":2023
+            }
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_SP_DYN_LE00_IN",
+                "country_code":"BRA",
+                "start_year":2015,
+                "end_year":2023,
+                "metric":"life expectancy at birth"
+            }
+        ],
+        "decomp_time":0.9425,
+        "error":null,
+        "correct":0,
+        "differences":[
+            [
+                [
+                    "country_code",
+                    "bra"
+                ],
+                [
+                    "end_year",
+                    2023
+                ],
+                [
+                    "metric",
+                    "life expectancy at birth, female"
+                ],
+                [
+                    "start_year",
+                    2015
+                ]
+            ],
+            [
+                [
+                    "country_code",
+                    "bra"
+                ],
+                [
+                    "end_year",
+                    2023
+                ],
+                [
+                    "metric",
+                    "life expectancy at birth, male"
+                ],
+                [
+                    "start_year",
+                    2015
+                ]
+            ]
+        ]
+    },
+    {
+        "q_id":"Q29",
+        "model":"Qwen\/Qwen3-Coder-30B-A3B-Instruct",
+        "question":"Calculate the unweighted average of India's annual total fertility rate from 2000 to 2010.",
+        "llm_question_status":"supported",
+        "llm_req":[
+            {
+                "metric":"total fertility rate",
+                "country_code":"IND",
+                "start_year":2000,
+                "end_year":2010
+            }
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_SP_DYN_TFRT_IN",
+                "country_code":"IND",
+                "start_year":2000,
+                "end_year":2010,
+                "metric":"total fertility rate (births per woman)"
+            }
+        ],
+        "decomp_time":0.5654,
+        "error":null,
+        "correct":0,
+        "differences":[
+            [
+                [
+                    "country_code",
+                    "ind"
+                ],
+                [
+                    "end_year",
+                    2010
+                ],
+                [
+                    "metric",
+                    "total fertility rate"
+                ],
+                [
+                    "start_year",
+                    2000
+                ]
+            ]
+        ]
+    },
+    {
+        "q_id":"Q30",
+        "model":"Qwen\/Qwen3-Coder-30B-A3B-Instruct",
+        "question":"In which year did Japan record its highest total population between 2000 and 2023, and what was that population? If tied, use the earliest year.",
+        "llm_question_status":"supported",
+        "llm_req":[
+            {
+                "metric":"total population",
+                "country_code":"JPN",
+                "start_year":2000,
+                "end_year":2023
+            }
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_SP_POP_TOTL",
+                "country_code":"JPN",
+                "start_year":2000,
+                "end_year":2023,
+                "metric":"total population"
+            }
+        ],
+        "decomp_time":0.7934,
+        "error":null,
+        "correct":1,
+        "differences":null
+    },
+    {
+        "q_id":"Q31",
+        "model":"Qwen\/Qwen3-Coder-30B-A3B-Instruct",
+        "question":"In which year did Kenya record its lowest infant mortality rate between 2000 and 2020, and what was that rate per 1,000 live births? If tied, use the earliest year.",
+        "llm_question_status":"supported",
+        "llm_req":[
+            {
+                "metric":"infant mortality rate",
+                "country_code":"KEN",
+                "start_year":2000,
+                "end_year":2020
+            }
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_SP_DYN_IMRT_IN",
+                "country_code":"KEN",
+                "start_year":2000,
+                "end_year":2020,
+                "metric":"infant mortality rate (per 1,000 live births)"
+            }
+        ],
+        "decomp_time":0.7534,
+        "error":null,
+        "correct":0,
+        "differences":[
+            [
+                [
+                    "country_code",
+                    "ken"
+                ],
+                [
+                    "end_year",
+                    2020
+                ],
+                [
+                    "metric",
+                    "infant mortality rate"
+                ],
+                [
+                    "start_year",
+                    2000
+                ]
+            ]
+        ]
+    },
+    {
+        "q_id":"Q32",
+        "model":"Qwen\/Qwen3-Coder-30B-A3B-Instruct",
+        "question":"For Switzerland's annual GDP per capita in current US dollars from 2015 to 2023, return the minimum, maximum and range (maximum minus minimum).",
+        "llm_question_status":"supported",
+        "llm_req":[
+            {
+                "metric":"gdp per capita in current US dollars",
+                "country_code":"CHE",
+                "start_year":2015,
+                "end_year":2023
+            }
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_NY_GDP_PCAP_CD",
+                "country_code":"CHE",
+                "start_year":2015,
+                "end_year":2023,
+                "metric":"GDP per capita in current US dollars"
+            }
+        ],
+        "decomp_time":0.4956,
+        "error":null,
+        "correct":1,
+        "differences":null
+    },
+    {
+        "q_id":"Q33",
+        "model":"Qwen\/Qwen3-Coder-30B-A3B-Instruct",
+        "question":"In how many years from 2000 through 2023 was Egypt's total population greater than 100 million?",
+        "llm_question_status":"supported",
+        "llm_req":[
+            {
+                "metric":"total population",
+                "country_code":"EGY",
+                "start_year":2000,
+                "end_year":2023
+            }
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_SP_POP_TOTL",
+                "country_code":"EGY",
+                "start_year":2000,
+                "end_year":2023,
+                "metric":"total population"
+            }
+        ],
+        "decomp_time":0.8279,
+        "error":null,
+        "correct":1,
+        "differences":null
+    },
+    {
+        "q_id":"Q34",
+        "model":"Qwen\/Qwen3-Coder-30B-A3B-Instruct",
+        "question":"Compare the total populations of Egypt, Morocco and Algeria in 2023. Return one value for each country.",
+        "llm_question_status":"supported",
+        "llm_req":[
+            {
+                "metric":"total population",
+                "country_code":"EGY",
+                "start_year":2023,
+                "end_year":2023
+            },
+            {
+                "metric":"total population",
+                "country_code":"MAR",
+                "start_year":2023,
+                "end_year":2023
+            },
+            {
+                "metric":"total population",
+                "country_code":"DZA",
+                "start_year":2023,
+                "end_year":2023
+            }
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_SP_POP_TOTL",
+                "country_code":"EGY",
+                "start_year":2023,
+                "end_year":2023,
+                "metric":"total population"
+            },
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_SP_POP_TOTL",
+                "country_code":"MAR",
+                "start_year":2023,
+                "end_year":2023,
+                "metric":"total population"
+            },
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_SP_POP_TOTL",
+                "country_code":"DZA",
+                "start_year":2023,
+                "end_year":2023,
+                "metric":"total population"
+            }
+        ],
+        "decomp_time":0.899,
+        "error":null,
+        "correct":1,
+        "differences":null
+    },
+    {
+        "q_id":"Q35",
+        "model":"Qwen\/Qwen3-Coder-30B-A3B-Instruct",
+        "question":"Compare annual GDP per capita in current US dollars for Switzerland and Germany from 2018 to 2022. Return each country's value for every year.",
+        "llm_question_status":"supported",
+        "llm_req":[
+            {
+                "metric":"gdp per capita in current US dollars",
+                "country_code":"CHE",
+                "start_year":2018,
+                "end_year":2022
+            },
+            {
+                "metric":"gdp per capita in current US dollars",
+                "country_code":"DEU",
+                "start_year":2018,
+                "end_year":2022
+            }
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_NY_GDP_PCAP_CD",
+                "country_code":"CHE",
+                "start_year":2018,
+                "end_year":2022,
+                "metric":"GDP per capita in current US dollars"
+            },
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_NY_GDP_PCAP_CD",
+                "country_code":"DEU",
+                "start_year":2018,
+                "end_year":2022,
+                "metric":"GDP per capita in current US dollars"
+            }
+        ],
+        "decomp_time":0.8072,
+        "error":null,
+        "correct":1,
+        "differences":null
+    },
+    {
+        "q_id":"Q36",
+        "model":"Qwen\/Qwen3-Coder-30B-A3B-Instruct",
+        "question":"Compare the GDP per capita in current US dollars of France, Germany and Italy in 2022, ranked from highest to lowest; break ties alphabetically by ISO country code.",
+        "llm_question_status":"supported",
+        "llm_req":[
+            {
+                "metric":"gdp per capita in current US dollars",
+                "country_code":"FRA",
+                "start_year":2022,
+                "end_year":2022
+            },
+            {
+                "metric":"gdp per capita in current US dollars",
+                "country_code":"DEU",
+                "start_year":2022,
+                "end_year":2022
+            },
+            {
+                "metric":"gdp per capita in current US dollars",
+                "country_code":"ITA",
+                "start_year":2022,
+                "end_year":2022
+            }
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_NY_GDP_PCAP_CD",
+                "country_code":"FRA",
+                "start_year":2022,
+                "end_year":2022,
+                "metric":"GDP per capita in current US dollars"
+            },
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_NY_GDP_PCAP_CD",
+                "country_code":"DEU",
+                "start_year":2022,
+                "end_year":2022,
+                "metric":"GDP per capita in current US dollars"
+            },
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_NY_GDP_PCAP_CD",
+                "country_code":"ITA",
+                "start_year":2022,
+                "end_year":2022,
+                "metric":"GDP per capita in current US dollars"
+            }
+        ],
+        "decomp_time":0.6982,
+        "error":null,
+        "correct":1,
+        "differences":null
+    },
+    {
+        "q_id":"Q37",
+        "model":"Qwen\/Qwen3-Coder-30B-A3B-Instruct",
+        "question":"Compare the total populations of Nigeria and South Africa in 2000 and 2020, including percentage change for each country.",
+        "llm_question_status":"supported",
+        "llm_req":[
+            {
+                "metric":"total population",
+                "country_code":"NGA",
+                "start_year":2000,
+                "end_year":2020
+            },
+            {
+                "metric":"total population",
+                "country_code":"ZAF",
+                "start_year":2000,
+                "end_year":2020
+            }
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_SP_POP_TOTL",
+                "country_code":"NGA",
+                "start_year":2000,
+                "end_year":2020,
+                "metric":"total population"
+            },
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_SP_POP_TOTL",
+                "country_code":"ZAF",
+                "start_year":2000,
+                "end_year":2020,
+                "metric":"total population"
+            }
+        ],
+        "decomp_time":0.809,
+        "error":null,
+        "correct":1,
+        "differences":null
+    },
+    {
+        "q_id":"Q38",
+        "model":"Qwen\/Qwen3-Coder-30B-A3B-Instruct",
+        "question":"By how many years did Japan's life expectancy at birth exceed India's in 2020? Calculate Japan minus India.",
+        "llm_question_status":"needs_clarification",
+        "llm_req":[
+
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_SP_DYN_LE00_IN",
+                "country_code":"JPN",
+                "start_year":2020,
+                "end_year":2020,
+                "metric":"life expectancy at birth"
+            },
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_SP_DYN_LE00_IN",
+                "country_code":"IND",
+                "start_year":2020,
+                "end_year":2020,
+                "metric":"life expectancy at birth"
+            }
+        ],
+        "decomp_time":0.6704,
+        "error":null,
+        "correct":0,
+        "differences":[
+
+        ]
+    },
+    {
+        "q_id":"Q39",
+        "model":"Qwen\/Qwen3-Coder-30B-A3B-Instruct",
+        "question":"For Egypt in 2023, report total population and GDP per capita in current US dollars separately.",
+        "llm_question_status":"supported",
+        "llm_req":[
+            {
+                "metric":"total population",
+                "country_code":"EGY",
+                "start_year":2023,
+                "end_year":2023
+            },
+            {
+                "metric":"gdp per capita in current US dollars",
+                "country_code":"EGY",
+                "start_year":2023,
+                "end_year":2023
+            }
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_SP_POP_TOTL",
+                "country_code":"EGY",
+                "start_year":2023,
+                "end_year":2023,
+                "metric":"total population"
+            },
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_NY_GDP_PCAP_CD",
+                "country_code":"EGY",
+                "start_year":2023,
+                "end_year":2023,
+                "metric":"GDP per capita in current US dollars"
+            }
+        ],
+        "decomp_time":0.8016,
+        "error":null,
+        "correct":1,
+        "differences":null
+    },
+    {
+        "q_id":"Q40",
+        "model":"Qwen\/Qwen3-Coder-30B-A3B-Instruct",
+        "question":"For Japan in 2020, report life expectancy at birth in years and the fertility rate in births per woman separately.",
+        "llm_question_status":"supported",
+        "llm_req":[
+            {
+                "metric":"life expectancy at birth, total",
+                "country_code":"JPN",
+                "start_year":2020,
+                "end_year":2020
+            },
+            {
+                "metric":"fertility rate, total",
+                "country_code":"JPN",
+                "start_year":2020,
+                "end_year":2020
+            }
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_SP_DYN_LE00_IN",
+                "country_code":"JPN",
+                "start_year":2020,
+                "end_year":2020,
+                "metric":"life expectancy at birth"
+            },
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_SP_DYN_TFRT_IN",
+                "country_code":"JPN",
+                "start_year":2020,
+                "end_year":2020,
+                "metric":"total fertility rate (births per woman)"
+            }
+        ],
+        "decomp_time":0.9374,
+        "error":null,
+        "correct":0,
+        "differences":[
+            [
+                [
+                    "country_code",
+                    "jpn"
+                ],
+                [
+                    "end_year",
+                    2020
+                ],
+                [
+                    "metric",
+                    "life expectancy at birth, total"
+                ],
+                [
+                    "start_year",
+                    2020
+                ]
+            ],
+            [
+                [
+                    "country_code",
+                    "jpn"
+                ],
+                [
+                    "end_year",
+                    2020
+                ],
+                [
+                    "metric",
+                    "fertility rate, total"
+                ],
+                [
+                    "start_year",
+                    2020
+                ]
+            ]
+        ]
+    },
+    {
+        "q_id":"Q41",
+        "model":"Qwen\/Qwen3-Coder-30B-A3B-Instruct",
+        "question":"For France from 2015 through 2019, show annual total population and total GDP in current US dollars as two separate series, retaining the year and indicator identity.",
+        "llm_question_status":"supported",
+        "llm_req":[
+            {
+                "metric":"total population",
+                "country_code":"FRA",
+                "start_year":2015,
+                "end_year":2019
+            },
+            {
+                "metric":"total gdp",
+                "country_code":"FRA",
+                "start_year":2015,
+                "end_year":2019
+            }
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_SP_POP_TOTL",
+                "country_code":"FRA",
+                "start_year":2015,
+                "end_year":2019,
+                "metric":"total population"
+            },
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_NY_GDP_MKTP_CD",
+                "country_code":"FRA",
+                "start_year":2015,
+                "end_year":2019,
+                "metric":"total GDP in current US dollars"
+            }
+        ],
+        "decomp_time":0.8764,
+        "error":null,
+        "correct":0,
+        "differences":[
+            [
+                [
+                    "country_code",
+                    "fra"
+                ],
+                [
+                    "end_year",
+                    2019
+                ],
+                [
+                    "metric",
+                    "total gdp"
+                ],
+                [
+                    "start_year",
+                    2015
+                ]
+            ]
+        ]
+    },
+    {
+        "q_id":"Q42",
+        "model":"Qwen\/Qwen3-Coder-30B-A3B-Instruct",
+        "question":"Calculate Egypt's GDP per person in 2023 by dividing total GDP in current US dollars by total population. Use those two source indicators, not a precomputed GDP-per-capita indicator.",
+        "llm_question_status":"supported",
+        "llm_req":[
+            {
+                "metric":"total gdp",
+                "country_code":"EGY",
+                "start_year":2023,
+                "end_year":2023
+            },
+            {
+                "metric":"total population",
+                "country_code":"EGY",
+                "start_year":2023,
+                "end_year":2023
+            }
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_NY_GDP_MKTP_CD",
+                "country_code":"EGY",
+                "start_year":2023,
+                "end_year":2023,
+                "metric":"total GDP in current US dollars"
+            },
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_SP_POP_TOTL",
+                "country_code":"EGY",
+                "start_year":2023,
+                "end_year":2023,
+                "metric":"total population"
+            }
+        ],
+        "decomp_time":0.8487,
+        "error":null,
+        "correct":0,
+        "differences":[
+            [
+                [
+                    "country_code",
+                    "egy"
+                ],
+                [
+                    "end_year",
+                    2023
+                ],
+                [
+                    "metric",
+                    "total gdp"
+                ],
+                [
+                    "start_year",
+                    2023
+                ]
+            ]
+        ]
+    },
+    {
+        "q_id":"Q43",
+        "model":"Qwen\/Qwen3-Coder-30B-A3B-Instruct",
+        "question":"For Switzerland in each year from 2015 through 2020, calculate GDP per person by dividing total GDP in current US dollars by total population. Return one calculated value per year.",
+        "llm_question_status":"supported",
+        "llm_req":[
+            {
+                "metric":"total gdp",
+                "country_code":"CHE",
+                "start_year":2015,
+                "end_year":2020
+            },
+            {
+                "metric":"total population",
+                "country_code":"CHE",
+                "start_year":2015,
+                "end_year":2020
+            }
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_NY_GDP_MKTP_CD",
+                "country_code":"CHE",
+                "start_year":2015,
+                "end_year":2020,
+                "metric":"total GDP in current US dollars"
+            },
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_SP_POP_TOTL",
+                "country_code":"CHE",
+                "start_year":2015,
+                "end_year":2020,
+                "metric":"total population"
+            }
+        ],
+        "decomp_time":0.8717,
+        "error":null,
+        "correct":0,
+        "differences":[
+            [
+                [
+                    "country_code",
+                    "che"
+                ],
+                [
+                    "end_year",
+                    2020
+                ],
+                [
+                    "metric",
+                    "total gdp"
+                ],
+                [
+                    "start_year",
+                    2015
+                ]
+            ]
+        ]
+    },
+    {
+        "q_id":"Q44",
+        "model":"Qwen\/Qwen3-Coder-30B-A3B-Instruct",
+        "question":"Calculate the percentage change in Brazil's total population and in its total GDP in current US dollars between 2000 and 2020. Report the two percentage changes separately, using 2000 as the base.",
+        "llm_question_status":"supported",
+        "llm_req":[
+            {
+                "metric":"total population",
+                "country_code":"BRA",
+                "start_year":2000,
+                "end_year":2020
+            },
+            {
+                "metric":"total gdp in current US dollars",
+                "country_code":"BRA",
+                "start_year":2000,
+                "end_year":2020
+            }
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_SP_POP_TOTL",
+                "country_code":"BRA",
+                "start_year":2000,
+                "end_year":2020,
+                "metric":"total population"
+            },
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_NY_GDP_MKTP_CD",
+                "country_code":"BRA",
+                "start_year":2000,
+                "end_year":2020,
+                "metric":"total GDP in current US dollars"
+            }
+        ],
+        "decomp_time":0.8736,
+        "error":null,
+        "correct":1,
+        "differences":null
+    },
+    {
+        "q_id":"Q45",
+        "model":"Qwen\/Qwen3-Coder-30B-A3B-Instruct",
+        "question":"In Morocco in 2020, what was the difference in percentage points between the share of the population with access to electricity and the share using the Internet? Calculate electricity access minus Internet use.",
+        "llm_question_status":"needs_clarification",
+        "llm_req":[
+
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_EG_ELC_ACCS_ZS",
+                "country_code":"MAR",
+                "start_year":2020,
+                "end_year":2020,
+                "metric":"access to electricity as a percentage of population"
+            },
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_IT_NET_USER_ZS",
+                "country_code":"MAR",
+                "start_year":2020,
+                "end_year":2020,
+                "metric":"individuals using the Internet as a percentage of population"
+            }
+        ],
+        "decomp_time":0.7238,
+        "error":null,
+        "correct":0,
+        "differences":[
+
+        ]
+    },
+    {
+        "q_id":"Q46",
+        "model":"Qwen\/Qwen3-Coder-30B-A3B-Instruct",
+        "question":"For both France and Germany in 2020, report life expectancy at birth and GDP per capita in current US dollars separately for each country.",
+        "llm_question_status":"supported",
+        "llm_req":[
+            {
+                "metric":"life expectancy at birth",
+                "country_code":"FRA",
+                "start_year":2020,
+                "end_year":2020
+            },
+            {
+                "metric":"gdp per capita in current US dollars",
+                "country_code":"FRA",
+                "start_year":2020,
+                "end_year":2020
+            },
+            {
+                "metric":"life expectancy at birth",
+                "country_code":"DEU",
+                "start_year":2020,
+                "end_year":2020
+            },
+            {
+                "metric":"gdp per capita in current US dollars",
+                "country_code":"DEU",
+                "start_year":2020,
+                "end_year":2020
+            }
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_SP_DYN_LE00_IN",
+                "country_code":"FRA",
+                "start_year":2020,
+                "end_year":2020,
+                "metric":"life expectancy at birth"
+            },
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_NY_GDP_PCAP_CD",
+                "country_code":"FRA",
+                "start_year":2020,
+                "end_year":2020,
+                "metric":"GDP per capita in current US dollars"
+            },
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_SP_DYN_LE00_IN",
+                "country_code":"DEU",
+                "start_year":2020,
+                "end_year":2020,
+                "metric":"life expectancy at birth"
+            },
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_NY_GDP_PCAP_CD",
+                "country_code":"DEU",
+                "start_year":2020,
+                "end_year":2020,
+                "metric":"GDP per capita in current US dollars"
+            }
+        ],
+        "decomp_time":1.0336,
+        "error":null,
+        "correct":1,
+        "differences":null
+    },
+    {
+        "q_id":"Q47",
+        "model":"Qwen\/Qwen3-Coder-30B-A3B-Instruct",
+        "question":"Calculate the percentage change in Switzerland's GDP per capita in current US dollars between 2023 and 2030. Return NULL if either requested endpoint has no reported value; do not substitute another year or forecast.",
+        "llm_question_status":"needs_clarification",
+        "llm_req":[
+
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_NY_GDP_PCAP_CD",
+                "country_code":"CHE",
+                "start_year":2023,
+                "end_year":2030,
+                "metric":"GDP per capita in current US dollars"
+            }
+        ],
+        "decomp_time":0.713,
+        "error":null,
+        "correct":0,
+        "differences":[
+
+        ]
+    },
+    {
+        "q_id":"Q48",
+        "model":"Qwen\/Qwen3-Coder-30B-A3B-Instruct",
+        "question":"How many calendar years from 2023 through 2030 inclusive have no reported GDP per capita in current US dollars for France? Count missing years, not missing rows.",
+        "llm_question_status":"supported",
+        "llm_req":[
+            {
+                "metric":"gdp per capita in current US dollars",
+                "country_code":"FRA",
+                "start_year":2023,
+                "end_year":2030
+            }
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_NY_GDP_PCAP_CD",
+                "country_code":"FRA",
+                "start_year":2023,
+                "end_year":2030,
+                "metric":"GDP per capita in current US dollars"
+            }
+        ],
+        "decomp_time":0.5526,
+        "error":null,
+        "correct":1,
+        "differences":null
+    },
+    {
+        "q_id":"Q49",
+        "model":"Qwen\/Qwen3-Coder-30B-A3B-Instruct",
+        "question":"Calculate the absolute and percentage change in Canada's total population from 2020 to 2020, treating both endpoints as the same year.",
+        "llm_question_status":"supported",
+        "llm_req":[
+            {
+                "metric":"total population",
+                "country_code":"CAN",
+                "start_year":2020,
+                "end_year":2020
+            }
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_SP_POP_TOTL",
+                "country_code":"CAN",
+                "start_year":2020,
+                "end_year":2020,
+                "metric":"total population"
+            }
+        ],
+        "decomp_time":0.7329,
+        "error":null,
+        "correct":1,
+        "differences":null
+    },
+    {
+        "q_id":"Q50",
+        "model":"Qwen\/Qwen3-Coder-30B-A3B-Instruct",
+        "question":"In how many years from 2019 through 2023 did Japan's total population exceed one billion? Return zero if there are no such years.",
+        "llm_question_status":"supported",
+        "llm_req":[
+            {
+                "metric":"total population",
+                "country_code":"JPN",
+                "start_year":2019,
+                "end_year":2023
+            }
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_SP_POP_TOTL",
+                "country_code":"JPN",
+                "start_year":2019,
+                "end_year":2023,
+                "metric":"total population"
+            }
+        ],
+        "decomp_time":0.7857,
+        "error":null,
+        "correct":1,
+        "differences":null
+    },
+    {
+        "q_id":"Q01",
+        "model":"Qwen\/Qwen3-235B-A22B-Instruct-2507",
+        "question":"What was Egypt's total population in 2023?",
+        "llm_question_status":"supported",
+        "llm_req":[
+            {
+                "metric":"total population",
+                "country_code":"EGY",
+                "start_year":2023,
+                "end_year":2023
+            }
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_SP_POP_TOTL",
+                "country_code":"EGY",
+                "start_year":2023,
+                "end_year":2023,
+                "metric":"total population"
+            }
+        ],
+        "decomp_time":1.2559,
+        "error":null,
+        "correct":1,
+        "differences":null
+    },
+    {
+        "q_id":"Q02",
+        "model":"Qwen\/Qwen3-235B-A22B-Instruct-2507",
+        "question":"Show Switzerland's annual GDP per capita in current US dollars from 2015 to 2023.",
+        "llm_question_status":"supported",
+        "llm_req":[
+            {
+                "metric":"gdp per capita in current us dollars",
+                "country_code":"CHE",
+                "start_year":2015,
+                "end_year":2023
+            }
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_NY_GDP_PCAP_CD",
+                "country_code":"CHE",
+                "start_year":2015,
+                "end_year":2023,
+                "metric":"GDP per capita in current US dollars"
+            }
+        ],
+        "decomp_time":1.5497,
+        "error":null,
+        "correct":1,
+        "differences":null
+    },
+    {
+        "q_id":"Q03",
+        "model":"Qwen\/Qwen3-235B-A22B-Instruct-2507",
+        "question":"Calculate France's average annual life expectancy at birth from 2000 to 2023.",
+        "llm_question_status":"supported",
+        "llm_req":[
+            {
+                "metric":"life expectancy at birth",
+                "country_code":"FRA",
+                "start_year":2000,
+                "end_year":2023
+            }
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_SP_DYN_LE00_IN",
+                "country_code":"FRA",
+                "start_year":2000,
+                "end_year":2023,
+                "metric":"life expectancy at birth"
+            }
+        ],
+        "decomp_time":1.5727,
+        "error":null,
+        "correct":1,
+        "differences":null
+    },
+    {
+        "q_id":"Q04",
+        "model":"Qwen\/Qwen3-235B-A22B-Instruct-2507",
+        "question":"Calculate Egypt's absolute and percentage population change between 2000 and 2023.",
+        "llm_question_status":"supported",
+        "llm_req":[
+            {
+                "metric":"total population",
+                "country_code":"EGY",
+                "start_year":2000,
+                "end_year":2023
+            }
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_SP_POP_TOTL",
+                "country_code":"EGY",
+                "start_year":2000,
+                "end_year":2023,
+                "metric":"total population"
+            }
+        ],
+        "decomp_time":1.8371,
+        "error":null,
+        "correct":1,
+        "differences":null
+    },
+    {
+        "q_id":"Q05",
+        "model":"Qwen\/Qwen3-235B-A22B-Instruct-2507",
+        "question":"Compare Egypt and France's GDP per capita in current US dollars in 2010 and 2023, including the percentage change for each country.",
+        "llm_question_status":"supported",
+        "llm_req":[
+            {
+                "metric":"gdp per capita in current us dollars",
+                "country_code":"EGY",
+                "start_year":2010,
+                "end_year":2023
+            },
+            {
+                "metric":"gdp per capita in current us dollars",
+                "country_code":"FRA",
+                "start_year":2010,
+                "end_year":2023
+            }
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_NY_GDP_PCAP_CD",
+                "country_code":"EGY",
+                "start_year":2010,
+                "end_year":2023,
+                "metric":"GDP per capita in current US dollars"
+            },
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_NY_GDP_PCAP_CD",
+                "country_code":"FRA",
+                "start_year":2010,
+                "end_year":2023,
+                "metric":"GDP per capita in current US dollars"
+            }
+        ],
+        "decomp_time":2.8235,
+        "error":null,
+        "correct":1,
+        "differences":null
+    },
+    {
+        "q_id":"Q06",
+        "model":"Qwen\/Qwen3-235B-A22B-Instruct-2507",
+        "question":"What was Brazil's total population in 2010?",
+        "llm_question_status":"supported",
+        "llm_req":[
+            {
+                "metric":"total population",
+                "country_code":"BRA",
+                "start_year":2010,
+                "end_year":2010
+            }
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_SP_POP_TOTL",
+                "country_code":"BRA",
+                "start_year":2010,
+                "end_year":2010,
+                "metric":"total population"
+            }
+        ],
+        "decomp_time":1.4176,
+        "error":null,
+        "correct":1,
+        "differences":null
+    },
+    {
+        "q_id":"Q07",
+        "model":"Qwen\/Qwen3-235B-A22B-Instruct-2507",
+        "question":"What was Japan's life expectancy at birth in 2019, in years?",
+        "llm_question_status":"supported",
+        "llm_req":[
+            {
+                "metric":"life expectancy at birth",
+                "country_code":"JPN",
+                "start_year":2019,
+                "end_year":2019
+            }
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_SP_DYN_LE00_IN",
+                "country_code":"JPN",
+                "start_year":2019,
+                "end_year":2019,
+                "metric":"life expectancy at birth"
+            }
+        ],
+        "decomp_time":2.352,
+        "error":null,
+        "correct":1,
+        "differences":null
+    },
+    {
+        "q_id":"Q08",
+        "model":"Qwen\/Qwen3-235B-A22B-Instruct-2507",
+        "question":"What was Germany's GDP per capita in current US dollars in 2022?",
+        "llm_question_status":"supported",
+        "llm_req":[
+            {
+                "metric":"gdp per capita in current us dollars",
+                "country_code":"DEU",
+                "start_year":2022,
+                "end_year":2022
+            }
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_NY_GDP_PCAP_CD",
+                "country_code":"DEU",
+                "start_year":2022,
+                "end_year":2022,
+                "metric":"GDP per capita in current US dollars"
+            }
+        ],
+        "decomp_time":1.7142,
+        "error":null,
+        "correct":1,
+        "differences":null
+    },
+    {
+        "q_id":"Q09",
+        "model":"Qwen\/Qwen3-235B-A22B-Instruct-2507",
+        "question":"What was Morocco\u00e2\u20ac\u2122s total population in 2020?",
+        "llm_question_status":"supported",
+        "llm_req":[
+            {
+                "metric":"total population",
+                "country_code":"MAR",
+                "start_year":2020,
+                "end_year":2020
+            }
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_SP_POP_TOTL",
+                "country_code":"MAR",
+                "start_year":2020,
+                "end_year":2020,
+                "metric":"total population"
+            }
+        ],
+        "decomp_time":1.036,
+        "error":null,
+        "correct":1,
+        "differences":null
+    },
+    {
+        "q_id":"Q10",
+        "model":"Qwen\/Qwen3-235B-A22B-Instruct-2507",
+        "question":"What was India's total fertility rate in 2021, in births per woman?",
+        "llm_question_status":"supported",
+        "llm_req":[
+            {
+                "metric":"total fertility rate",
+                "country_code":"IND",
+                "start_year":2021,
+                "end_year":2021
+            }
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_SP_DYN_TFRT_IN",
+                "country_code":"IND",
+                "start_year":2021,
+                "end_year":2021,
+                "metric":"total fertility rate (births per woman)"
+            }
+        ],
+        "decomp_time":1.0749,
+        "error":null,
+        "correct":0,
+        "differences":[
+            [
+                [
+                    "country_code",
+                    "ind"
+                ],
+                [
+                    "end_year",
+                    2021
+                ],
+                [
+                    "metric",
+                    "total fertility rate"
+                ],
+                [
+                    "start_year",
+                    2021
+                ]
+            ]
+        ]
+    },
+    {
+        "q_id":"Q11",
+        "model":"Qwen\/Qwen3-235B-A22B-Instruct-2507",
+        "question":"What percentage of Canada's population used the Internet in 2022?",
+        "llm_question_status":"supported",
+        "llm_req":[
+            {
+                "metric":"percentage of population using the Internet",
+                "country_code":"CAN",
+                "start_year":2022,
+                "end_year":2022
+            }
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_IT_NET_USER_ZS",
+                "country_code":"CAN",
+                "start_year":2022,
+                "end_year":2022,
+                "metric":"individuals using the Internet as a percentage of population"
+            }
+        ],
+        "decomp_time":2.1183,
+        "error":null,
+        "correct":0,
+        "differences":[
+            [
+                [
+                    "country_code",
+                    "can"
+                ],
+                [
+                    "end_year",
+                    2022
+                ],
+                [
+                    "metric",
+                    "percentage of population using the internet"
+                ],
+                [
+                    "start_year",
+                    2022
+                ]
+            ]
+        ]
+    },
+    {
+        "q_id":"Q12",
+        "model":"Qwen\/Qwen3-235B-A22B-Instruct-2507",
+        "question":"What was Kenya's infant mortality rate per 1,000 live births in 2020?",
+        "llm_question_status":"supported",
+        "llm_req":[
+            {
+                "metric":"infant mortality rate per 1,000 live births",
+                "country_code":"KEN",
+                "start_year":2020,
+                "end_year":2020
+            }
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_SP_DYN_IMRT_IN",
+                "country_code":"KEN",
+                "start_year":2020,
+                "end_year":2020,
+                "metric":"infant mortality rate (per 1,000 live births)"
+            }
+        ],
+        "decomp_time":4.4632,
+        "error":null,
+        "correct":0,
+        "differences":[
+            [
+                [
+                    "country_code",
+                    "ken"
+                ],
+                [
+                    "end_year",
+                    2020
+                ],
+                [
+                    "metric",
+                    "infant mortality rate per 1,000 live births"
+                ],
+                [
+                    "start_year",
+                    2020
+                ]
+            ]
+        ]
+    },
+    {
+        "q_id":"Q13",
+        "model":"Qwen\/Qwen3-235B-A22B-Instruct-2507",
+        "question":"Show annual total GDP in current US dollars for the United States from 2010 through 2014, ordered by year.",
+        "llm_question_status":"supported",
+        "llm_req":[
+            {
+                "metric":"total gdp in current us dollars",
+                "country_code":"USA",
+                "start_year":2010,
+                "end_year":2014
+            }
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_NY_GDP_MKTP_CD",
+                "country_code":"USA",
+                "start_year":2010,
+                "end_year":2014,
+                "metric":"total GDP in current US dollars"
+            }
+        ],
+        "decomp_time":1.5664,
+        "error":null,
+        "correct":1,
+        "differences":null
+    },
+    {
+        "q_id":"Q14",
+        "model":"Qwen\/Qwen3-235B-A22B-Instruct-2507",
+        "question":"List Japan's total population for every year from 2015 to 2023, in chronological order.",
+        "llm_question_status":"supported",
+        "llm_req":[
+            {
+                "metric":"total population",
+                "country_code":"JPN",
+                "start_year":2015,
+                "end_year":2023
+            }
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_SP_POP_TOTL",
+                "country_code":"JPN",
+                "start_year":2015,
+                "end_year":2023,
+                "metric":"total population"
+            }
+        ],
+        "decomp_time":1.5015,
+        "error":null,
+        "correct":1,
+        "differences":null
+    },
+    {
+        "q_id":"Q15",
+        "model":"Qwen\/Qwen3-235B-A22B-Instruct-2507",
+        "question":"Show Brazil's annual life expectancy at birth from 2018 to 2022.",
+        "llm_question_status":"supported",
+        "llm_req":[
+            {
+                "metric":"life expectancy at birth",
+                "country_code":"BRA",
+                "start_year":2018,
+                "end_year":2022
+            }
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_SP_DYN_LE00_IN",
+                "country_code":"BRA",
+                "start_year":2018,
+                "end_year":2022,
+                "metric":"life expectancy at birth"
+            }
+        ],
+        "decomp_time":2.1467,
+        "error":null,
+        "correct":1,
+        "differences":null
+    },
+    {
+        "q_id":"Q16",
+        "model":"Qwen\/Qwen3-235B-A22B-Instruct-2507",
+        "question":"Give Morocco\u00e2\u20ac\u2122s annual GDP per capita in current US dollars for each year from 2010 to 2020.",
+        "llm_question_status":"supported",
+        "llm_req":[
+            {
+                "metric":"gdp per capita in current us dollars",
+                "country_code":"MAR",
+                "start_year":2010,
+                "end_year":2020
+            }
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_NY_GDP_PCAP_CD",
+                "country_code":"MAR",
+                "start_year":2010,
+                "end_year":2020,
+                "metric":"GDP per capita in current US dollars"
+            }
+        ],
+        "decomp_time":2.0264,
+        "error":null,
+        "correct":1,
+        "differences":null
+    },
+    {
+        "q_id":"Q17",
+        "model":"Qwen\/Qwen3-235B-A22B-Instruct-2507",
+        "question":"Show India's annual fertility rate (births per woman) from 2005 to 2010.",
+        "llm_question_status":"supported",
+        "llm_req":[
+            {
+                "metric":"fertility rate",
+                "country_code":"IND",
+                "start_year":2005,
+                "end_year":2010
+            }
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_SP_DYN_TFRT_IN",
+                "country_code":"IND",
+                "start_year":2005,
+                "end_year":2010,
+                "metric":"total fertility rate (births per woman)"
+            }
+        ],
+        "decomp_time":1.6978,
+        "error":null,
+        "correct":0,
+        "differences":[
+            [
+                [
+                    "country_code",
+                    "ind"
+                ],
+                [
+                    "end_year",
+                    2010
+                ],
+                [
+                    "metric",
+                    "fertility rate"
+                ],
+                [
+                    "start_year",
+                    2005
+                ]
+            ]
+        ]
+    },
+    {
+        "q_id":"Q18",
+        "model":"Qwen\/Qwen3-235B-A22B-Instruct-2507",
+        "question":"By how many people did Nigeria's population change between 2000 and 2020? Calculate 2020 minus 2000.",
+        "llm_question_status":"supported",
+        "llm_req":[
+            {
+                "metric":"total population",
+                "country_code":"NGA",
+                "start_year":2000,
+                "end_year":2020
+            }
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_SP_POP_TOTL",
+                "country_code":"NGA",
+                "start_year":2000,
+                "end_year":2020,
+                "metric":"total population"
+            }
+        ],
+        "decomp_time":1.5679,
+        "error":null,
+        "correct":1,
+        "differences":null
+    },
+    {
+        "q_id":"Q19",
+        "model":"Qwen\/Qwen3-235B-A22B-Instruct-2507",
+        "question":"What was the percentage change in China's total GDP in current US dollars between 2010 and 2020? Use 2010 as the base.",
+        "llm_question_status":"supported",
+        "llm_req":[
+            {
+                "metric":"total gdp in current us dollars",
+                "country_code":"CHN",
+                "start_year":2010,
+                "end_year":2020
+            }
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_NY_GDP_MKTP_CD",
+                "country_code":"CHN",
+                "start_year":2010,
+                "end_year":2020,
+                "metric":"total GDP in current US dollars"
+            }
+        ],
+        "decomp_time":2.0559,
+        "error":null,
+        "correct":1,
+        "differences":null
+    },
+    {
+        "q_id":"Q20",
+        "model":"Qwen\/Qwen3-235B-A22B-Instruct-2507",
+        "question":"Calculate the absolute change in South Africa's life expectancy at birth between 2000 and 2019, in years.",
+        "llm_question_status":"supported",
+        "llm_req":[
+            {
+                "metric":"life expectancy at birth",
+                "country_code":"ZAF",
+                "start_year":2000,
+                "end_year":2019
+            }
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_SP_DYN_LE00_IN",
+                "country_code":"ZAF",
+                "start_year":2000,
+                "end_year":2019,
+                "metric":"life expectancy at birth"
+            }
+        ],
+        "decomp_time":1.9715,
+        "error":null,
+        "correct":1,
+        "differences":null
+    },
+    {
+        "q_id":"Q21",
+        "model":"Qwen\/Qwen3-235B-A22B-Instruct-2507",
+        "question":"By how many percentage points did Morocco\u00e2\u20ac\u2122s share of Internet users change between 2010 and 2020?",
+        "llm_question_status":"supported",
+        "llm_req":[
+            {
+                "metric":"share of internet users",
+                "country_code":"MAR",
+                "start_year":2010,
+                "end_year":2020
+            }
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_IT_NET_USER_ZS",
+                "country_code":"MAR",
+                "start_year":2010,
+                "end_year":2020,
+                "metric":"individuals using the Internet as a percentage of population"
+            }
+        ],
+        "decomp_time":1.601,
+        "error":null,
+        "correct":0,
+        "differences":[
+            [
+                [
+                    "country_code",
+                    "mar"
+                ],
+                [
+                    "end_year",
+                    2020
+                ],
+                [
+                    "metric",
+                    "share of internet users"
+                ],
+                [
+                    "start_year",
+                    2010
+                ]
+            ]
+        ]
+    },
+    {
+        "q_id":"Q22",
+        "model":"Qwen\/Qwen3-235B-A22B-Instruct-2507",
+        "question":"Calculate the absolute and percentage changes in Japan's total population from 2010 to 2023.",
+        "llm_question_status":"supported",
+        "llm_req":[
+            {
+                "metric":"total population",
+                "country_code":"JPN",
+                "start_year":2010,
+                "end_year":2023
+            }
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_SP_POP_TOTL",
+                "country_code":"JPN",
+                "start_year":2010,
+                "end_year":2023,
+                "metric":"total population"
+            }
+        ],
+        "decomp_time":2.1599,
+        "error":null,
+        "correct":1,
+        "differences":null
+    },
+    {
+        "q_id":"Q23",
+        "model":"Qwen\/Qwen3-235B-A22B-Instruct-2507",
+        "question":"Show Canada's GDP per capita in current US dollars in 2000, 2010 and 2020 only.",
+        "llm_question_status":"supported",
+        "llm_req":[
+            {
+                "metric":"gdp per capita in current us dollars",
+                "country_code":"CAN",
+                "start_year":2000,
+                "end_year":2020
+            }
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_NY_GDP_PCAP_CD",
+                "country_code":"CAN",
+                "start_year":2000,
+                "end_year":2020,
+                "metric":"GDP per capita in current US dollars"
+            }
+        ],
+        "decomp_time":1.3921,
+        "error":null,
+        "correct":1,
+        "differences":null
+    },
+    {
+        "q_id":"Q24",
+        "model":"Qwen\/Qwen3-235B-A22B-Instruct-2507",
+        "question":"What was the percentage change in Bangladesh's infant mortality rate per 1,000 live births from 2000 to 2020? Use 2000 as the base.",
+        "llm_question_status":"supported",
+        "llm_req":[
+            {
+                "metric":"infant mortality rate per 1,000 live births",
+                "country_code":"BGD",
+                "start_year":2000,
+                "end_year":2020
+            }
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_SP_DYN_IMRT_IN",
+                "country_code":"BGD",
+                "start_year":2000,
+                "end_year":2020,
+                "metric":"infant mortality rate (per 1,000 live births)"
+            }
+        ],
+        "decomp_time":1.3384,
+        "error":null,
+        "correct":0,
+        "differences":[
+            [
+                [
+                    "country_code",
+                    "bgd"
+                ],
+                [
+                    "end_year",
+                    2020
+                ],
+                [
+                    "metric",
+                    "infant mortality rate per 1,000 live births"
+                ],
+                [
+                    "start_year",
+                    2000
+                ]
+            ]
+        ]
+    },
+    {
+        "q_id":"Q25",
+        "model":"Qwen\/Qwen3-235B-A22B-Instruct-2507",
+        "question":"Calculate the absolute and percentage changes in Mexico's GDP per capita in current US dollars between 2015 and 2022.",
+        "llm_question_status":"supported",
+        "llm_req":[
+            {
+                "metric":"gdp per capita in current us dollars",
+                "country_code":"MEX",
+                "start_year":2015,
+                "end_year":2022
+            }
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_NY_GDP_PCAP_CD",
+                "country_code":"MEX",
+                "start_year":2015,
+                "end_year":2022,
+                "metric":"GDP per capita in current US dollars"
+            }
+        ],
+        "decomp_time":1.7026,
+        "error":null,
+        "correct":1,
+        "differences":null
+    },
+    {
+        "q_id":"Q26",
+        "model":"Qwen\/Qwen3-235B-A22B-Instruct-2507",
+        "question":"By how many percentage points did India's share of Internet users change between 2010 and 2020?",
+        "llm_question_status":"supported",
+        "llm_req":[
+            {
+                "metric":"share of internet users",
+                "country_code":"IND",
+                "start_year":2010,
+                "end_year":2020
+            }
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_IT_NET_USER_ZS",
+                "country_code":"IND",
+                "start_year":2010,
+                "end_year":2020,
+                "metric":"individuals using the Internet as a percentage of population"
+            }
+        ],
+        "decomp_time":2.233,
+        "error":null,
+        "correct":0,
+        "differences":[
+            [
+                [
+                    "country_code",
+                    "ind"
+                ],
+                [
+                    "end_year",
+                    2020
+                ],
+                [
+                    "metric",
+                    "share of internet users"
+                ],
+                [
+                    "start_year",
+                    2010
+                ]
+            ]
+        ]
+    },
+    {
+        "q_id":"Q27",
+        "model":"Qwen\/Qwen3-235B-A22B-Instruct-2507",
+        "question":"What was the maximum annual GDP per capita in current US dollars recorded by Germany between 2010 and 2023?",
+        "llm_question_status":"supported",
+        "llm_req":[
+            {
+                "metric":"gdp per capita in current us dollars",
+                "country_code":"DEU",
+                "start_year":2010,
+                "end_year":2023
+            }
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_NY_GDP_PCAP_CD",
+                "country_code":"DEU",
+                "start_year":2010,
+                "end_year":2023,
+                "metric":"GDP per capita in current US dollars"
+            }
+        ],
+        "decomp_time":2.0513,
+        "error":null,
+        "correct":1,
+        "differences":null
+    },
+    {
+        "q_id":"Q28",
+        "model":"Qwen\/Qwen3-235B-A22B-Instruct-2507",
+        "question":"What was the minimum annual life expectancy at birth in Brazil between 2015 and 2023?",
+        "llm_question_status":"supported",
+        "llm_req":[
+            {
+                "metric":"life expectancy at birth",
+                "country_code":"BRA",
+                "start_year":2015,
+                "end_year":2023
+            }
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_SP_DYN_LE00_IN",
+                "country_code":"BRA",
+                "start_year":2015,
+                "end_year":2023,
+                "metric":"life expectancy at birth"
+            }
+        ],
+        "decomp_time":2.4075,
+        "error":null,
+        "correct":1,
+        "differences":null
+    },
+    {
+        "q_id":"Q29",
+        "model":"Qwen\/Qwen3-235B-A22B-Instruct-2507",
+        "question":"Calculate the unweighted average of India's annual total fertility rate from 2000 to 2010.",
+        "llm_question_status":"supported",
+        "llm_req":[
+            {
+                "metric":"total fertility rate",
+                "country_code":"IND",
+                "start_year":2000,
+                "end_year":2010
+            }
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_SP_DYN_TFRT_IN",
+                "country_code":"IND",
+                "start_year":2000,
+                "end_year":2010,
+                "metric":"total fertility rate (births per woman)"
+            }
+        ],
+        "decomp_time":3.6419,
+        "error":null,
+        "correct":0,
+        "differences":[
+            [
+                [
+                    "country_code",
+                    "ind"
+                ],
+                [
+                    "end_year",
+                    2010
+                ],
+                [
+                    "metric",
+                    "total fertility rate"
+                ],
+                [
+                    "start_year",
+                    2000
+                ]
+            ]
+        ]
+    },
+    {
+        "q_id":"Q30",
+        "model":"Qwen\/Qwen3-235B-A22B-Instruct-2507",
+        "question":"In which year did Japan record its highest total population between 2000 and 2023, and what was that population? If tied, use the earliest year.",
+        "llm_question_status":"supported",
+        "llm_req":[
+            {
+                "metric":"total population",
+                "country_code":"JPN",
+                "start_year":2000,
+                "end_year":2023
+            }
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_SP_POP_TOTL",
+                "country_code":"JPN",
+                "start_year":2000,
+                "end_year":2023,
+                "metric":"total population"
+            }
+        ],
+        "decomp_time":5.0857,
+        "error":null,
+        "correct":1,
+        "differences":null
+    },
+    {
+        "q_id":"Q31",
+        "model":"Qwen\/Qwen3-235B-A22B-Instruct-2507",
+        "question":"In which year did Kenya record its lowest infant mortality rate between 2000 and 2020, and what was that rate per 1,000 live births? If tied, use the earliest year.",
+        "llm_question_status":"supported",
+        "llm_req":[
+            {
+                "metric":"infant mortality rate per 1,000 live births",
+                "country_code":"KEN",
+                "start_year":2000,
+                "end_year":2020
+            }
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_SP_DYN_IMRT_IN",
+                "country_code":"KEN",
+                "start_year":2000,
+                "end_year":2020,
+                "metric":"infant mortality rate (per 1,000 live births)"
+            }
+        ],
+        "decomp_time":2.0544,
+        "error":null,
+        "correct":0,
+        "differences":[
+            [
+                [
+                    "country_code",
+                    "ken"
+                ],
+                [
+                    "end_year",
+                    2020
+                ],
+                [
+                    "metric",
+                    "infant mortality rate per 1,000 live births"
+                ],
+                [
+                    "start_year",
+                    2000
+                ]
+            ]
+        ]
+    },
+    {
+        "q_id":"Q32",
+        "model":"Qwen\/Qwen3-235B-A22B-Instruct-2507",
+        "question":"For Switzerland's annual GDP per capita in current US dollars from 2015 to 2023, return the minimum, maximum and range (maximum minus minimum).",
+        "llm_question_status":"supported",
+        "llm_req":[
+            {
+                "metric":"gdp per capita in current us dollars",
+                "country_code":"CHE",
+                "start_year":2015,
+                "end_year":2023
+            }
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_NY_GDP_PCAP_CD",
+                "country_code":"CHE",
+                "start_year":2015,
+                "end_year":2023,
+                "metric":"GDP per capita in current US dollars"
+            }
+        ],
+        "decomp_time":1.4577,
+        "error":null,
+        "correct":1,
+        "differences":null
+    },
+    {
+        "q_id":"Q33",
+        "model":"Qwen\/Qwen3-235B-A22B-Instruct-2507",
+        "question":"In how many years from 2000 through 2023 was Egypt's total population greater than 100 million?",
+        "llm_question_status":"supported",
+        "llm_req":[
+            {
+                "metric":"total population",
+                "country_code":"EGY",
+                "start_year":2000,
+                "end_year":2023
+            }
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_SP_POP_TOTL",
+                "country_code":"EGY",
+                "start_year":2000,
+                "end_year":2023,
+                "metric":"total population"
+            }
+        ],
+        "decomp_time":2.9056,
+        "error":null,
+        "correct":1,
+        "differences":null
+    },
+    {
+        "q_id":"Q34",
+        "model":"Qwen\/Qwen3-235B-A22B-Instruct-2507",
+        "question":"Compare the total populations of Egypt, Morocco and Algeria in 2023. Return one value for each country.",
+        "llm_question_status":"supported",
+        "llm_req":[
+            {
+                "metric":"total population",
+                "country_code":"EGY",
+                "start_year":2023,
+                "end_year":2023
+            },
+            {
+                "metric":"total population",
+                "country_code":"MAR",
+                "start_year":2023,
+                "end_year":2023
+            },
+            {
+                "metric":"total population",
+                "country_code":"DZA",
+                "start_year":2023,
+                "end_year":2023
+            }
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_SP_POP_TOTL",
+                "country_code":"EGY",
+                "start_year":2023,
+                "end_year":2023,
+                "metric":"total population"
+            },
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_SP_POP_TOTL",
+                "country_code":"MAR",
+                "start_year":2023,
+                "end_year":2023,
+                "metric":"total population"
+            },
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_SP_POP_TOTL",
+                "country_code":"DZA",
+                "start_year":2023,
+                "end_year":2023,
+                "metric":"total population"
+            }
+        ],
+        "decomp_time":3.0402,
+        "error":null,
+        "correct":1,
+        "differences":null
+    },
+    {
+        "q_id":"Q35",
+        "model":"Qwen\/Qwen3-235B-A22B-Instruct-2507",
+        "question":"Compare annual GDP per capita in current US dollars for Switzerland and Germany from 2018 to 2022. Return each country's value for every year.",
+        "llm_question_status":"supported",
+        "llm_req":[
+            {
+                "metric":"gdp per capita in current us dollars",
+                "country_code":"CHE",
+                "start_year":2018,
+                "end_year":2022
+            },
+            {
+                "metric":"gdp per capita in current us dollars",
+                "country_code":"DEU",
+                "start_year":2018,
+                "end_year":2022
+            }
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_NY_GDP_PCAP_CD",
+                "country_code":"CHE",
+                "start_year":2018,
+                "end_year":2022,
+                "metric":"GDP per capita in current US dollars"
+            },
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_NY_GDP_PCAP_CD",
+                "country_code":"DEU",
+                "start_year":2018,
+                "end_year":2022,
+                "metric":"GDP per capita in current US dollars"
+            }
+        ],
+        "decomp_time":2.716,
+        "error":null,
+        "correct":1,
+        "differences":null
+    },
+    {
+        "q_id":"Q36",
+        "model":"Qwen\/Qwen3-235B-A22B-Instruct-2507",
+        "question":"Compare the GDP per capita in current US dollars of France, Germany and Italy in 2022, ranked from highest to lowest; break ties alphabetically by ISO country code.",
+        "llm_question_status":"supported",
+        "llm_req":[
+            {
+                "metric":"gdp per capita in current us dollars",
+                "country_code":"FRA",
+                "start_year":2022,
+                "end_year":2022
+            },
+            {
+                "metric":"gdp per capita in current us dollars",
+                "country_code":"DEU",
+                "start_year":2022,
+                "end_year":2022
+            },
+            {
+                "metric":"gdp per capita in current us dollars",
+                "country_code":"ITA",
+                "start_year":2022,
+                "end_year":2022
+            }
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_NY_GDP_PCAP_CD",
+                "country_code":"FRA",
+                "start_year":2022,
+                "end_year":2022,
+                "metric":"GDP per capita in current US dollars"
+            },
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_NY_GDP_PCAP_CD",
+                "country_code":"DEU",
+                "start_year":2022,
+                "end_year":2022,
+                "metric":"GDP per capita in current US dollars"
+            },
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_NY_GDP_PCAP_CD",
+                "country_code":"ITA",
+                "start_year":2022,
+                "end_year":2022,
+                "metric":"GDP per capita in current US dollars"
+            }
+        ],
+        "decomp_time":4.8234,
+        "error":null,
+        "correct":1,
+        "differences":null
+    },
+    {
+        "q_id":"Q37",
+        "model":"Qwen\/Qwen3-235B-A22B-Instruct-2507",
+        "question":"Compare the total populations of Nigeria and South Africa in 2000 and 2020, including percentage change for each country.",
+        "llm_question_status":"supported",
+        "llm_req":[
+            {
+                "metric":"total population",
+                "country_code":"NGA",
+                "start_year":2000,
+                "end_year":2020
+            },
+            {
+                "metric":"total population",
+                "country_code":"ZAF",
+                "start_year":2000,
+                "end_year":2020
+            }
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_SP_POP_TOTL",
+                "country_code":"NGA",
+                "start_year":2000,
+                "end_year":2020,
+                "metric":"total population"
+            },
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_SP_POP_TOTL",
+                "country_code":"ZAF",
+                "start_year":2000,
+                "end_year":2020,
+                "metric":"total population"
+            }
+        ],
+        "decomp_time":3.7157,
+        "error":null,
+        "correct":1,
+        "differences":null
+    },
+    {
+        "q_id":"Q38",
+        "model":"Qwen\/Qwen3-235B-A22B-Instruct-2507",
+        "question":"By how many years did Japan's life expectancy at birth exceed India's in 2020? Calculate Japan minus India.",
+        "llm_question_status":"supported",
+        "llm_req":[
+            {
+                "metric":"life expectancy at birth",
+                "country_code":"JPN",
+                "start_year":2020,
+                "end_year":2020
+            },
+            {
+                "metric":"life expectancy at birth",
+                "country_code":"IND",
+                "start_year":2020,
+                "end_year":2020
+            }
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_SP_DYN_LE00_IN",
+                "country_code":"JPN",
+                "start_year":2020,
+                "end_year":2020,
+                "metric":"life expectancy at birth"
+            },
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_SP_DYN_LE00_IN",
+                "country_code":"IND",
+                "start_year":2020,
+                "end_year":2020,
+                "metric":"life expectancy at birth"
+            }
+        ],
+        "decomp_time":9.0576,
+        "error":null,
+        "correct":1,
+        "differences":null
+    },
+    {
+        "q_id":"Q39",
+        "model":"Qwen\/Qwen3-235B-A22B-Instruct-2507",
+        "question":"For Egypt in 2023, report total population and GDP per capita in current US dollars separately.",
+        "llm_question_status":"supported",
+        "llm_req":[
+            {
+                "metric":"total population",
+                "country_code":"EGY",
+                "start_year":2023,
+                "end_year":2023
+            },
+            {
+                "metric":"gdp per capita in current us dollars",
+                "country_code":"EGY",
+                "start_year":2023,
+                "end_year":2023
+            }
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_SP_POP_TOTL",
+                "country_code":"EGY",
+                "start_year":2023,
+                "end_year":2023,
+                "metric":"total population"
+            },
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_NY_GDP_PCAP_CD",
+                "country_code":"EGY",
+                "start_year":2023,
+                "end_year":2023,
+                "metric":"GDP per capita in current US dollars"
+            }
+        ],
+        "decomp_time":2.8564,
+        "error":null,
+        "correct":1,
+        "differences":null
+    },
+    {
+        "q_id":"Q40",
+        "model":"Qwen\/Qwen3-235B-A22B-Instruct-2507",
+        "question":"For Japan in 2020, report life expectancy at birth in years and the fertility rate in births per woman separately.",
+        "llm_question_status":"supported",
+        "llm_req":[
+            {
+                "metric":"life expectancy at birth in years",
+                "country_code":"JPN",
+                "start_year":2020,
+                "end_year":2020
+            },
+            {
+                "metric":"fertility rate in births per woman",
+                "country_code":"JPN",
+                "start_year":2020,
+                "end_year":2020
+            }
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_SP_DYN_LE00_IN",
+                "country_code":"JPN",
+                "start_year":2020,
+                "end_year":2020,
+                "metric":"life expectancy at birth"
+            },
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_SP_DYN_TFRT_IN",
+                "country_code":"JPN",
+                "start_year":2020,
+                "end_year":2020,
+                "metric":"total fertility rate (births per woman)"
+            }
+        ],
+        "decomp_time":4.0393,
+        "error":null,
+        "correct":0,
+        "differences":[
+            [
+                [
+                    "country_code",
+                    "jpn"
+                ],
+                [
+                    "end_year",
+                    2020
+                ],
+                [
+                    "metric",
+                    "life expectancy at birth in years"
+                ],
+                [
+                    "start_year",
+                    2020
+                ]
+            ],
+            [
+                [
+                    "country_code",
+                    "jpn"
+                ],
+                [
+                    "end_year",
+                    2020
+                ],
+                [
+                    "metric",
+                    "fertility rate in births per woman"
+                ],
+                [
+                    "start_year",
+                    2020
+                ]
+            ]
+        ]
+    },
+    {
+        "q_id":"Q41",
+        "model":"Qwen\/Qwen3-235B-A22B-Instruct-2507",
+        "question":"For France from 2015 through 2019, show annual total population and total GDP in current US dollars as two separate series, retaining the year and indicator identity.",
+        "llm_question_status":"supported",
+        "llm_req":[
+            {
+                "metric":"total population",
+                "country_code":"FRA",
+                "start_year":2015,
+                "end_year":2019
+            },
+            {
+                "metric":"total gdp in current us dollars",
+                "country_code":"FRA",
+                "start_year":2015,
+                "end_year":2019
+            }
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_SP_POP_TOTL",
+                "country_code":"FRA",
+                "start_year":2015,
+                "end_year":2019,
+                "metric":"total population"
+            },
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_NY_GDP_MKTP_CD",
+                "country_code":"FRA",
+                "start_year":2015,
+                "end_year":2019,
+                "metric":"total GDP in current US dollars"
+            }
+        ],
+        "decomp_time":5.5797,
+        "error":null,
+        "correct":1,
+        "differences":null
+    },
+    {
+        "q_id":"Q42",
+        "model":"Qwen\/Qwen3-235B-A22B-Instruct-2507",
+        "question":"Calculate Egypt's GDP per person in 2023 by dividing total GDP in current US dollars by total population. Use those two source indicators, not a precomputed GDP-per-capita indicator.",
+        "llm_question_status":"supported",
+        "llm_req":[
+            {
+                "metric":"total gdp in current us dollars",
+                "country_code":"EGY",
+                "start_year":2023,
+                "end_year":2023
+            },
+            {
+                "metric":"total population",
+                "country_code":"EGY",
+                "start_year":2023,
+                "end_year":2023
+            }
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_NY_GDP_MKTP_CD",
+                "country_code":"EGY",
+                "start_year":2023,
+                "end_year":2023,
+                "metric":"total GDP in current US dollars"
+            },
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_SP_POP_TOTL",
+                "country_code":"EGY",
+                "start_year":2023,
+                "end_year":2023,
+                "metric":"total population"
+            }
+        ],
+        "decomp_time":4.4715,
+        "error":null,
+        "correct":1,
+        "differences":null
+    },
+    {
+        "q_id":"Q43",
+        "model":"Qwen\/Qwen3-235B-A22B-Instruct-2507",
+        "question":"For Switzerland in each year from 2015 through 2020, calculate GDP per person by dividing total GDP in current US dollars by total population. Return one calculated value per year.",
+        "llm_question_status":"supported",
+        "llm_req":[
+            {
+                "metric":"total gdp in current us dollars",
+                "country_code":"CHE",
+                "start_year":2015,
+                "end_year":2020
+            },
+            {
+                "metric":"total population",
+                "country_code":"CHE",
+                "start_year":2015,
+                "end_year":2020
+            }
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_NY_GDP_MKTP_CD",
+                "country_code":"CHE",
+                "start_year":2015,
+                "end_year":2020,
+                "metric":"total GDP in current US dollars"
+            },
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_SP_POP_TOTL",
+                "country_code":"CHE",
+                "start_year":2015,
+                "end_year":2020,
+                "metric":"total population"
+            }
+        ],
+        "decomp_time":5.1246,
+        "error":null,
+        "correct":1,
+        "differences":null
+    },
+    {
+        "q_id":"Q44",
+        "model":"Qwen\/Qwen3-235B-A22B-Instruct-2507",
+        "question":"Calculate the percentage change in Brazil's total population and in its total GDP in current US dollars between 2000 and 2020. Report the two percentage changes separately, using 2000 as the base.",
+        "llm_question_status":"supported",
+        "llm_req":[
+            {
+                "metric":"total population",
+                "country_code":"BRA",
+                "start_year":2000,
+                "end_year":2020
+            },
+            {
+                "metric":"total gdp in current us dollars",
+                "country_code":"BRA",
+                "start_year":2000,
+                "end_year":2020
+            }
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_SP_POP_TOTL",
+                "country_code":"BRA",
+                "start_year":2000,
+                "end_year":2020,
+                "metric":"total population"
+            },
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_NY_GDP_MKTP_CD",
+                "country_code":"BRA",
+                "start_year":2000,
+                "end_year":2020,
+                "metric":"total GDP in current US dollars"
+            }
+        ],
+        "decomp_time":4.1879,
+        "error":null,
+        "correct":1,
+        "differences":null
+    },
+    {
+        "q_id":"Q45",
+        "model":"Qwen\/Qwen3-235B-A22B-Instruct-2507",
+        "question":"In Morocco in 2020, what was the difference in percentage points between the share of the population with access to electricity and the share using the Internet? Calculate electricity access minus Internet use.",
+        "llm_question_status":"supported",
+        "llm_req":[
+            {
+                "metric":"share of population with access to electricity",
+                "country_code":"MAR",
+                "start_year":2020,
+                "end_year":2020
+            },
+            {
+                "metric":"share of population using the Internet",
+                "country_code":"MAR",
+                "start_year":2020,
+                "end_year":2020
+            }
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_EG_ELC_ACCS_ZS",
+                "country_code":"MAR",
+                "start_year":2020,
+                "end_year":2020,
+                "metric":"access to electricity as a percentage of population"
+            },
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_IT_NET_USER_ZS",
+                "country_code":"MAR",
+                "start_year":2020,
+                "end_year":2020,
+                "metric":"individuals using the Internet as a percentage of population"
+            }
+        ],
+        "decomp_time":1.8688,
+        "error":null,
+        "correct":0,
+        "differences":[
+            [
+                [
+                    "country_code",
+                    "mar"
+                ],
+                [
+                    "end_year",
+                    2020
+                ],
+                [
+                    "metric",
+                    "share of population using the internet"
+                ],
+                [
+                    "start_year",
+                    2020
+                ]
+            ],
+            [
+                [
+                    "country_code",
+                    "mar"
+                ],
+                [
+                    "end_year",
+                    2020
+                ],
+                [
+                    "metric",
+                    "share of population with access to electricity"
+                ],
+                [
+                    "start_year",
+                    2020
+                ]
+            ]
+        ]
+    },
+    {
+        "q_id":"Q46",
+        "model":"Qwen\/Qwen3-235B-A22B-Instruct-2507",
+        "question":"For both France and Germany in 2020, report life expectancy at birth and GDP per capita in current US dollars separately for each country.",
+        "llm_question_status":"supported",
+        "llm_req":[
+            {
+                "metric":"life expectancy at birth",
+                "country_code":"FRA",
+                "start_year":2020,
+                "end_year":2020
+            },
+            {
+                "metric":"gdp per capita in current us dollars",
+                "country_code":"FRA",
+                "start_year":2020,
+                "end_year":2020
+            },
+            {
+                "metric":"life expectancy at birth",
+                "country_code":"DEU",
+                "start_year":2020,
+                "end_year":2020
+            },
+            {
+                "metric":"gdp per capita in current us dollars",
+                "country_code":"DEU",
+                "start_year":2020,
+                "end_year":2020
+            }
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_SP_DYN_LE00_IN",
+                "country_code":"FRA",
+                "start_year":2020,
+                "end_year":2020,
+                "metric":"life expectancy at birth"
+            },
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_NY_GDP_PCAP_CD",
+                "country_code":"FRA",
+                "start_year":2020,
+                "end_year":2020,
+                "metric":"GDP per capita in current US dollars"
+            },
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_SP_DYN_LE00_IN",
+                "country_code":"DEU",
+                "start_year":2020,
+                "end_year":2020,
+                "metric":"life expectancy at birth"
+            },
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_NY_GDP_PCAP_CD",
+                "country_code":"DEU",
+                "start_year":2020,
+                "end_year":2020,
+                "metric":"GDP per capita in current US dollars"
+            }
+        ],
+        "decomp_time":7.3822,
+        "error":null,
+        "correct":1,
+        "differences":null
+    },
+    {
+        "q_id":"Q47",
+        "model":"Qwen\/Qwen3-235B-A22B-Instruct-2507",
+        "question":"Calculate the percentage change in Switzerland's GDP per capita in current US dollars between 2023 and 2030. Return NULL if either requested endpoint has no reported value; do not substitute another year or forecast.",
+        "llm_question_status":"supported",
+        "llm_req":[
+            {
+                "metric":"gdp per capita in current us dollars",
+                "country_code":"CHE",
+                "start_year":2023,
+                "end_year":2030
+            }
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_NY_GDP_PCAP_CD",
+                "country_code":"CHE",
+                "start_year":2023,
+                "end_year":2030,
+                "metric":"GDP per capita in current US dollars"
+            }
+        ],
+        "decomp_time":1.4098,
+        "error":null,
+        "correct":1,
+        "differences":null
+    },
+    {
+        "q_id":"Q48",
+        "model":"Qwen\/Qwen3-235B-A22B-Instruct-2507",
+        "question":"How many calendar years from 2023 through 2030 inclusive have no reported GDP per capita in current US dollars for France? Count missing years, not missing rows.",
+        "llm_question_status":"supported",
+        "llm_req":[
+            {
+                "metric":"gdp per capita in current us dollars",
+                "country_code":"FRA",
+                "start_year":2023,
+                "end_year":2030
+            }
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_NY_GDP_PCAP_CD",
+                "country_code":"FRA",
+                "start_year":2023,
+                "end_year":2030,
+                "metric":"GDP per capita in current US dollars"
+            }
+        ],
+        "decomp_time":3.1923,
+        "error":null,
+        "correct":1,
+        "differences":null
+    },
+    {
+        "q_id":"Q49",
+        "model":"Qwen\/Qwen3-235B-A22B-Instruct-2507",
+        "question":"Calculate the absolute and percentage change in Canada's total population from 2020 to 2020, treating both endpoints as the same year.",
+        "llm_question_status":"supported",
+        "llm_req":[
+            {
+                "metric":"total population",
+                "country_code":"CAN",
+                "start_year":2020,
+                "end_year":2020
+            }
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_SP_POP_TOTL",
+                "country_code":"CAN",
+                "start_year":2020,
+                "end_year":2020,
+                "metric":"total population"
+            }
+        ],
+        "decomp_time":2.2039,
+        "error":null,
+        "correct":1,
+        "differences":null
+    },
+    {
+        "q_id":"Q50",
+        "model":"Qwen\/Qwen3-235B-A22B-Instruct-2507",
+        "question":"In how many years from 2019 through 2023 did Japan's total population exceed one billion? Return zero if there are no such years.",
+        "llm_question_status":"supported",
+        "llm_req":[
+            {
+                "metric":"total population",
+                "country_code":"JPN",
+                "start_year":2019,
+                "end_year":2023
+            }
+        ],
+        "gt_requirements":[
+            {
+                "database_id":"WB_WDI",
+                "indicator_id":"WB_WDI_SP_POP_TOTL",
+                "country_code":"JPN",
+                "start_year":2019,
+                "end_year":2023,
+                "metric":"total population"
+            }
+        ],
+        "decomp_time":2.1178,
+        "error":null,
+        "correct":1,
+        "differences":null
+    }
+]
