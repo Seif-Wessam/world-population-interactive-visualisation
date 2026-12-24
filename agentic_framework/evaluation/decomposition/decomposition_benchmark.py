@@ -5,14 +5,19 @@ from time import perf_counter
 from pathlib import Path
 import json
 
-MODELS_LIST = [
+"""MODELS_LIST = [
     "Qwen/Qwen3-Coder-30B-A3B-Instruct",
     "Qwen/Qwen3-235B-A22B-Instruct-2507",
+]"""
+MODELS_LIST = [
+    #"Qwen/Qwen3-30B-A3B-Instruct-2507",
+    "Qwen/Qwen3.5-9B"
 ]
 BASE_DIR = Path(__file__).resolve().parents[1]
 CASES_PATH = BASE_DIR / "cases" / "sql_benchmark_cases_50.json"
 RESULTS_PATH = BASE_DIR / "decomposition" / "decomposition_results.json"
 RESULTS_PATH_V2 = BASE_DIR / "decomposition" / "decomposition_prompt_v2.json"
+RESULTS_PATH_V2_9B = BASE_DIR / "decomposition" / "decomposition_prompt_v2_9B.json"
 
 def normalise(x):
     if isinstance(x, str):
@@ -93,7 +98,7 @@ def main_decomp_benchmark(questions_path, models_list, limit=None):
 if __name__ == "__main__":
     results = main_decomp_benchmark(CASES_PATH, MODELS_LIST)
     results.to_json(
-        RESULTS_PATH_V2,
+        RESULTS_PATH_V2_9B,
         orient="records",
         indent=4
     )
