@@ -410,3 +410,57 @@ Prefer prompt v2 for decomposition subject to comparing its latency against the 
 
 Keep original result files separately from revised results. The notebook records the exploratory analysis, and the benchmark supports structured outputs for future comparisons. Generated results remain outside Git; retain the raw files locally or in the experiment archive.
 
+## 2026-12-24 - Additional decomposition model screening
+
+**Status:** Screening closed; retain the 235B model for question decomposition.
+
+### Objective
+
+Investigate whether additional smaller general-purpose models can reduce decomposition latency or inference cost without compromising reliability. This extends the decomposition benchmark of 2026-12-22 and does not revisit the specialized SQL-routing decision.
+
+### Qwen3-30B-A3B-Instruct-2507
+
+The experiment with `Qwen/Qwen3-30B-A3B-Instruct-2507` was stopped before completing the 50-question benchmark. Eleven logged LLM request durations were available:
+
+| Metric | Observed |
+| --- | ---: |
+| Requests timed | 11 |
+| Mean request latency | 2.78 s |
+| Minimum request latency | 2.28 s |
+| Maximum request latency | 3.45 s |
+
+These preliminary timings did not demonstrate a compelling latency advantage over the existing 235B decomposition model (historical mean decomposition latency of 2.889 s). The measurements are indicative rather than a controlled like-for-like comparison of complete decomposition timings.
+
+The following Hugging Face inference-provider prices were recorded during the experiment (USD per million tokens):
+
+| Model | Provider | Input | Output | Estimated cost per 1,000 decompositions |
+| --- | --- | ---: | ---: | ---: |
+| Qwen3-235B | DeepInfra | $0.09 | $0.55 | $0.2175 |
+| Qwen3-235B | Parasail | $0.14 | $0.80 | $0.3300 |
+| Qwen3-30B | Nebius | $0.10 | $0.30 | $0.1950 |
+
+The estimates assume 1,500 input and 150 output tokens per question, without prompt caching. Relative to the cheapest 235B provider in this comparison, the estimated saving is approximately 10.3%. These are historical quoted rates and illustrative token assumptions, not measured billing or guarantees of future prices or provider availability.
+
+Given the limited apparent latency advantage and marginal estimated cost saving against DeepInfra, completing the 30B experiment was not considered worthwhile. No full-benchmark accuracy or statistical equivalence claim is made for this model. It is distinct from the previously evaluated Qwen3-Coder-30B-A3B-Instruct model.
+
+### Qwen3.5-9B
+
+The subsequent experiment with `Qwen/Qwen3.5-9B` produced 45 empty requirement lists across the 50 benchmark questions.
+
+| Metric | Result |
+| --- | ---: |
+| Questions evaluated | 50 |
+| Empty decompositions | 45 (90%) |
+| Non-empty decompositions | 5 (10%) |
+| Maximum possible question-level correctness | 5/50 (10%) |
+
+The upper bound assumes that all five non-empty decompositions were correct; their actual correctness was not established by this count. The empty-output count alone is sufficient to reject this configuration for the task. Further failure-mode investigation and prompt tuning were deliberately not pursued because they would not change the current model-selection decision.
+
+### Decision
+
+- Retain `Qwen/Qwen3-235B-A22B-Instruct-2507` for question decomposition, with the revised prompt decision and validation qualifications recorded on 2026-12-22.
+- Do not introduce decomposition routing to either of the additional models under the evaluated configurations.
+- Preserve the existing specialized SQL generation routing to Qwen3-Coder-30B-A3B-Instruct.
+- Close the decomposition model-screening workstream unless new evidence or materially different cost, latency or reliability requirements justify reopening it.
+
+No production code or configuration changes follow from these additional screening experiments.
