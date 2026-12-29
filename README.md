@@ -6,7 +6,7 @@ Explore historical population observations on a rotatable globe, inspect economy
 Ask the AI Data Analyst questions about World Bank statistical indicators. Inspect the answer alongside query results, generated SQL and selected indicator metadata.
 
 **[Open the live dashboard and live assistant](https://kgywd5fzmf347xiiw2rlz73hm40eiyby.lambda-url.eu-north-1.on.aws/)** · 
-**[Watch the demo](https://github.com/user-attachments/assets/b9c95f83-1d33-4023-b44e-0b4245502bc6)** · **[Project portfolio](https://seif-wessam.github.io/world-population-interactive-visualisation/)**
+**[Watch the demo](https://github.com/user-attachments/assets/b9c95f83-1d33-4023-b44e-0b4245502bc6)** · **[Engineering case study](https://seif-wessam.github.io/world-population-interactive-visualisation/world-population.html)** · **[Personal portfolio](https://seif-wessam.github.io/world-population-interactive-visualisation/)**
 
 ![World Population Explorer dashboard](docs/assets/world-population-explorer-screenshot.png)
 
