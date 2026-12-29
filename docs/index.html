@@ -1,374 +1,191 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f7f2">
-  <meta name="description" content="World Population Explorer combines a World Bank data pipeline, interactive globe and experimental AI Data Analyst deployed on AWS Lambda. By Seif Hamed.">
+  <meta name="theme-color" content="#f6f5ef">
+  <meta name="description" content="Seif Hamed — EPFL MSc, data science, data engineering and applied AI. Selected professional experience, deployed applications and model evaluation.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="World Population Explorer — Seif Hamed">
-  <meta property="og:description" content="Explore a population globe and ask World Bank data questions with an experimental AI analyst: architecture and engineering decisions behind the deployed application.">
+  <meta property="og:title" content="Seif Hamed — Data &amp; Applied AI">
+  <meta property="og:description" content="From data and experiments to useful, reliable applications. Explore my professional experience and selected work.">
   <meta property="og:image" content="https://seif-wessam.github.io/world-population-interactive-visualisation/assets/world-population-explorer-screenshot.png">
-  <meta property="og:image:alt" content="Screenshot of World Population Explorer, displaying a geographic population globe and Egypt's population history.">
   <meta property="og:url" content="https://seif-wessam.github.io/world-population-interactive-visualisation/">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="canonical" href="https://seif-wessam.github.io/world-population-interactive-visualisation/">
-  <title>World Population Explorer — Seif Hamed</title>
-  <style>
-    :root {
-      color-scheme: light;
-      --paper: #f7f7f2;
-      --white: #ffffff;
-      --ink: #182522;
-      --muted: #596560;
-      --quiet: #737d75;
-      --line: #cfd5ce;
-      --wash: #ecefe9;
-      --teal: #126c63;
-      --violet: #48226c;
-      --yellow: #e7cb35;
-      --width: 1184px;
+  <link rel="stylesheet" href="portfolio.css">
+  <title>Seif Hamed — Data &amp; Applied AI</title>
+  <script>
+    // Preserve bookmarks to sections of the former project-only homepage.
+    function preserveProjectLink() {
+      if (['#story', '#system', '#decisions', '#progress'].includes(location.hash)) {
+        location.replace('world-population.html' + location.hash);
+      }
     }
-    *, *::before, *::after { box-sizing: border-box; }
-    html { scroll-behavior: smooth; scroll-padding-top: 48px; }
-    body { margin:0; background:var(--paper); color:var(--ink); font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; -webkit-font-smoothing:antialiased; line-height:1.5; }
-    a { color:inherit; text-underline-offset:.22em; }
-    a:focus-visible { outline:3px solid var(--teal); outline-offset:4px; }
-    .skip { position:absolute; left:12px; top:-80px; background:var(--ink);color:white;padding:10px 12px;z-index:99; }
-    .skip:focus { top:12px; }
-    .page { width:min(calc(100% - 80px),var(--width)); margin-inline:auto; }
-    .mono, .index, .kicker, .small-label, .diagram-note, .figure-caption, .meta-line, .section-num, .data-key, .timestamp, .foot-note, .status { font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace; }
-    .kicker, .small-label, .section-num { font-size:.69rem; letter-spacing:.085em; text-transform:uppercase; }
-    .rule { height:1px; background:var(--line); }
-    .topbar { border-bottom:1px solid var(--line); }
-    .topbar-inner { min-height:77px; display:flex; justify-content:space-between; align-items:center; gap:18px; }
-    .signature { text-decoration:none; font-weight:750; font-size:.99rem; letter-spacing:-.025em; white-space:nowrap; }
-    .signature .slash { color:var(--teal); padding:0 7px; }
-    .signature .sub { font-weight:400; color:var(--muted); }
-    .topnav { display:flex; align-items:center; gap:29px; }
-    .topnav a { font-size:.79rem; font-weight:600; text-decoration:none; white-space:nowrap; }
-    .topnav a:hover, .link:hover, .footlinks a:hover { color:var(--teal); }
-    .topnav .external { border-bottom:1px solid var(--ink); padding-bottom:3px; }
-    .hero { padding-top:84px; }
-    .hero-topline { display:flex; justify-content:space-between; gap:16px; border-top:2px solid var(--ink); padding-top:13px; color:var(--teal); }
-    .hero-topline .kicker { margin:0; }
-    .hero-heading { display:grid; grid-template-columns:minmax(0,1.28fr) minmax(290px,.68fr); align-items:end; gap:45px; padding:55px 0 54px; }
-    h1,h2,h3,p { margin-top:0; }
-    h1,h2,h3 { letter-spacing:-.045em; }
-    h1 { font-size:clamp(3.8rem,7.8vw,7.6rem); line-height:.96; font-weight:690; letter-spacing:-.072em; margin:0; }
-    .title-line { display:block; }
-    .hero-intro { padding-bottom:9px; }
-    .hero-intro .lead { font-size:clamp(1.15rem,1.65vw,1.4rem); line-height:1.46; font-weight:430; letter-spacing:-.02em; max-width:420px; margin-bottom:20px; }
-    .hero-intro .support { font-size:.91rem; color:var(--muted); line-height:1.65; max-width:420px; margin-bottom:29px; }
-    .actions { display:flex; flex-wrap:wrap; gap:22px; align-items:center; }
-    .button { display:inline-flex; align-items:center; justify-content:center; min-height:43px; padding:11px 17px; border:1px solid var(--ink); background:var(--ink); color:#fff; font-size:.85rem; font-weight:620; text-decoration:none; transition:background .2s, color .2s; }
-    .button:hover { background:var(--teal); border-color:var(--teal); }
-    .link { display:inline-flex; align-items:center; gap:6px; font-size:.84rem; font-weight:660; text-decoration:none; border-bottom:1px solid currentColor; padding-bottom:3px; }
-    .project-figure { margin:0; }
-    .project-image { display:block; width:100%; height:auto; border:1px solid #d8ddd8; background:#fff; }
-    .project-image-link { display:block; overflow:hidden; }
-    .project-image-link:focus-visible { outline-offset:4px; }
-    .figure-caption { display:flex; justify-content:space-between; gap:16px; padding:14px 0 19px; font-size:.69rem; color:var(--muted); border-bottom:1px solid var(--line); }
-    .readout { display:grid; grid-template-columns:repeat(3,1fr); gap:0; border-bottom:1px solid var(--line); }
-    .readout-item { padding:21px 24px 21px 0; display:flex; gap:13px; }
-    .readout-item + .readout-item { padding-left:28px; border-left:1px solid var(--line); }
-    .readout-item .number { color:var(--teal); font-size:.72rem; font-family:Consolas,monospace; padding-top:2px; }
-    .readout-item strong { font-size:.88rem; display:block; font-weight:650; }
-    .readout-item span { display:block; color:var(--muted);font-size:.77rem;line-height:1.6;margin-top:3px; }
-    .section { padding:115px 0 0; }
-    .section-head { display:grid; grid-template-columns: minmax(160px, .26fr) minmax(0, 1fr); gap:44px; border-top:1px solid var(--ink); padding-top:21px; margin-bottom:49px; }
-    .section-head .section-num { margin:6px 0 0; color:var(--teal); }
-    .section-head h2 { font-size:clamp(2.3rem,4.5vw,4.45rem); font-weight:610; line-height:1.04; max-width:780px; margin:0; }
-    .section-head p { max-width:670px; font-size:1.03rem; line-height:1.7; color:var(--muted); margin:19px 0 0; }
-    .overview { display:grid; grid-template-columns:minmax(160px,.26fr) minmax(0,1fr); gap:44px; }
-    .overview-label { color:var(--teal); padding-top:3px; }
-    .overview-body { display:grid; grid-template-columns:1fr 1fr; gap:44px; }
-    .overview-body p { font-size:1.03rem; line-height:1.78; margin:0; }
-    .overview-body p + p { color:var(--muted); }
-    .architecture { border:1px solid var(--line); background:var(--white); padding:31px 32px 27px; }
-    .arch-top { display:flex;justify-content:space-between;gap:15px;align-items:flex-start; margin-bottom:32px; }
-    .arch-top strong { font-size:1.04rem; font-weight:650; }
-    .arch-top span { font-size:.7rem;color:var(--muted); }
-    .pipeline { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:21px; position:relative; }
-    .pipeline .stage { position:relative; min-width:0; padding:16px 12px; min-height:142px; border:1px solid #b9c7c1; background:#f3f6f2; }
-    .pipeline .stage:not(:last-child)::after { content:"→"; position:absolute; right:-19px;top:45%;color:var(--teal);font-family:Consolas,monospace;font-weight:700; }
-    .stage .stage-id { display:block;font-size:.68rem; color:var(--teal);margin-bottom:13px; }
-    .stage strong { display:block;font-size:.86rem;line-height:1.35;font-weight:700; }
-    .stage p { font-size:.75rem; color:var(--muted); margin:8px 0 0; line-height:1.5; }
-    .stage.data { border-top:3px solid var(--violet); }
-    .stage.storage { border-top:3px solid var(--teal); }
-    .stage.output { border-top:3px solid #c9ac17; }
-    .diagram-note { font-size:.73rem;color:var(--muted);line-height:1.6; }
-    .runtime { margin-top:19px; border-top:1px solid var(--line); padding-top:18px; display:grid; grid-template-columns: minmax(135px,.27fr) minmax(0,1fr); gap:15px; align-items:start; }
-    .runtime .small-label { color:var(--teal); line-height:1.6; }
-    .runtime .text { font-size:.87rem;line-height:1.65; }
-    .runtime code, .note-grid code { color:var(--violet);font-size:.85em; }
-    .release { display:flex; gap:14px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line); padding-top:19px; margin-top:19px; }
-    .release .small-label { color:var(--teal); margin-right:10px; }
-    .release .path { font-size:.79rem; }
-    .release .arrow { font-size:.91rem;color:var(--teal); }
-    .arch-foot { display:flex;justify-content:space-between; gap:18px; align-items:center; padding:16px 0 0; }
-    .arch-foot p { font-size:.76rem;color:var(--muted);margin:0; }
-    .arch-foot a { font-size:.76rem;white-space:nowrap; }
-    .decision-table { border-top:1px solid var(--ink); }
-    .decision { display:grid; grid-template-columns:72px minmax(180px,.75fr) minmax(260px,1.3fr); gap:25px; border-bottom:1px solid var(--line); padding:25px 0 29px; }
-    .decision .id { font-family:Consolas,monospace;color:var(--teal);font-size:.79rem; }
-    .decision h3 { font-size:1.33rem; line-height:1.28; font-weight:630; margin:0; }
-    .decision p { color:var(--muted);font-size:.93rem;line-height:1.72; margin:0; }
-    .decision p strong { color:var(--ink);font-weight:650; }
-    .note-grid { display:grid; grid-template-columns:repeat(2,1fr);gap:45px; padding-top:25px; }
-    .note-grid .small-label { color:var(--teal); }
-    .note-grid p { font-size:.88rem; line-height:1.73;color:var(--muted); margin:9px 0 0; }
-    .timeline { display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--ink); }
-    .milestone { padding:25px 26px 20px 0; }
-    .milestone + .milestone { padding-left:30px;border-left:1px solid var(--line); }
-    .status { display:inline-block;font-size:.68rem;letter-spacing:.065em;text-transform:uppercase;color:var(--teal);margin-bottom:24px; }
-    .status.planned { color:var(--quiet); }
-    .status.developing { color:var(--violet); }
-    .milestone h3 { font-size:1.43rem;letter-spacing:-.04em;font-weight:620; line-height:1.22;margin:0 0 14px; }
-    .milestone p { color:var(--muted);font-size:.87rem;line-height:1.74;margin-bottom:0; }
-    .closing { margin:105px 0 0; background:var(--ink); color:#f9faf7; padding:52px 0 53px; }
-    .closing-inner { display:grid;grid-template-columns:1fr auto;align-items:end;gap:28px; }
-    .closing h2 { font-size:clamp(1.9rem,3.5vw,3.5rem);font-weight:580;line-height:1.07;margin:13px 0 0;max-width:650px; }
-    .closing .kicker { color:#a7d6cd; }
-    .closing .button { background:#f7f7f2;border-color:#f7f7f2;color:var(--ink); }
-    .closing .button:hover { background:#d7e8e1;border-color:#d7e8e1; }
-    .footer { padding:28px 0 36px; }
-    .footer-inner { display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:30px; }
-    .footer .foot-note { max-width:520px;color:var(--muted);font-size:.7rem;line-height:1.8;margin:0; }
-    .footlinks { display:flex;justify-content:flex-end;flex-wrap:wrap;gap:16px 22px; }
-    .footlinks a { font-size:.77rem;text-decoration:none;border-bottom:1px solid var(--line);padding-bottom:3px; }
-    .credit { font-size:.7rem;color:var(--muted);margin-top:28px; }
-    @media(max-width:1020px) {
-      .page { width:min(calc(100% - 48px),var(--width)); }
-      .hero-heading { grid-template-columns:1fr;gap:24px; padding:43px 0 42px; }
-      h1 { font-size:clamp(3.75rem,10.5vw,6.3rem); }
-      .hero-intro { display:grid;grid-template-columns:1fr auto;column-gap:35px;align-items:end; }
-      .hero-intro .lead { max-width:630px; }
-      .hero-intro .support { grid-column:1; }
-      .hero-intro .actions { grid-column:2;grid-row:1/3;flex-direction:column;align-items:flex-start;gap:15px; }
-      .pipeline { gap:14px; }
-      .pipeline .stage:not(:last-child)::after { right:-14px; }
-      .pipeline .stage { padding:13px 10px; }
-    }
-    @media(max-width:760px) {
-      .topbar-inner { min-height:65px; }
-      .signature { font-size:.9rem; }
-      .signature .sub { display:none; }
-      .topnav { gap:17px; }
-      .topnav a { font-size:.73rem; }
-      .topnav a:nth-child(2),.topnav a:nth-child(3) { display:none; }
-      .hero { padding-top:41px; }
-      .hero-heading { gap:25px; }
-      h1 { font-size:clamp(3.15rem,12vw,5.8rem); }
-      .hero-intro { display:block; }
-      .hero-intro .lead { font-size:1.17rem; }
-      .hero-intro .support { margin-bottom:21px; }
-      .hero-intro .actions { flex-direction:row;align-items:center; }
-      .figure-caption { flex-direction:column;gap:3px; }
-      .readout { grid-template-columns:1fr; }
-      .readout-item,.readout-item + .readout-item { padding:14px 0;border-left:0;border-bottom:1px solid var(--line); }
-      .readout-item:last-child { border-bottom:0; }
-      .section { padding-top:77px; }
-      .section-head { display:block; padding-top:14px;margin-bottom:27px; }
-      .section-head .section-num { margin-bottom:23px; }
-      .section-head h2 { font-size:clamp(2.2rem,8.1vw,3.5rem); }
-      .section-head p { font-size:.95rem; }
-      .overview { display:block; }
-      .overview-label { margin-bottom:18px; }
-      .overview-body { grid-template-columns:1fr;gap:17px; }
-      .overview-body p { font-size:.96rem; }
-      .architecture { padding:18px; }
-      .arch-top { margin-bottom:20px; }
-      .arch-top .diagram-note { display:none; }
-      .pipeline { grid-template-columns:1fr;gap:19px; }
-      .pipeline .stage { min-height:0;padding:13px 15px; }
-      .pipeline .stage:not(:last-child)::after { content:"↓"; top:auto;bottom:-20px;right:50%; }
-      .stage .stage-id { margin-bottom:4px; }
-      .stage p { margin-top:4px; }
-      .runtime { grid-template-columns:1fr;gap:8px; }
-      .release { align-items:flex-start; }
-      .release .small-label { display:block;width:100%; }
-      .arch-foot { flex-direction:column;align-items:flex-start; }
-      .decision { grid-template-columns:37px 1fr;gap:12px 14px;padding:20px 0 22px; }
-      .decision p { grid-column:2; }
-      .decision h3 { font-size:1.2rem; }
-      .note-grid { grid-template-columns:1fr;gap:21px; }
-      .timeline { grid-template-columns:1fr; }
-      .milestone,.milestone + .milestone { padding:22px 0;border-left:0;border-bottom:1px solid var(--line); }
-      .status { margin-bottom:10px; }
-      .closing { margin-top:77px;padding:42px 0; }
-      .closing-inner { grid-template-columns:1fr; }
-      .footer-inner { grid-template-columns:1fr; }
-      .footlinks { justify-content:flex-start; }
-    }
-    @media(max-width:480px) {
-      .page { width:calc(100% - 32px); }
-      .hero-topline { flex-wrap:wrap; }
-      .hero-topline .kicker { font-size:.61rem; }
-      h1 { font-size:clamp(2.65rem,12vw,3.8rem); }
-      .actions { gap:16px; }
-      .button { font-size:.8rem; }
-      .figure-caption { font-size:.61rem; }
-      .arch-top strong { font-size:.92rem; }
-      .section-head h2 { font-size:2.15rem; }
-    }
-    @media(prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } .button { transition:none; } }
-  </style>
+    preserveProjectLink();
+    window.addEventListener('hashchange', preserveProjectLink);
+  </script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
-  <header class="topbar">
-    <div class="page topbar-inner">
-      <a class="signature" href="#top">Seif Hamed <span class="slash">/</span> <span class="sub">Selected work</span></a>
-      <nav class="topnav" aria-label="Page navigation">
-        <a href="#system">System</a>
-        <a href="#decisions">Decisions</a>
-        <a href="#progress">Progress</a>
-        <a class="external" href="https://github.com/Seif-Wessam/world-population-interactive-visualisation" target="_blank" rel="noopener noreferrer">Repository ↗</a>
+  <header class="site-header" id="top">
+    <div class="wrap header-inner">
+      <a class="wordmark" href="./"><span class="monogram" aria-hidden="true">SH</span> Seif Hamed</a>
+      <nav aria-label="Main navigation">
+        <a href="#experience">Experience</a>
+        <a href="#work">Projects</a>
+        <a href="#skills">Skills</a>
+        <a class="nav-contact" href="#contact">Contact ↗</a>
       </nav>
     </div>
   </header>
-
   <main id="main">
-    <div class="page" id="top">
-      <section class="hero" aria-labelledby="project-title">
-        <div class="hero-topline">
-          <p class="kicker">Case study 001 / Data engineering &amp; AI</p>
-          <p class="kicker">Independent project · 2026</p>
+    <section class="hero wrap" aria-labelledby="hero-title">
+      <div class="hero-content">
+        <p class="eyebrow location"><span aria-hidden="true"></span> Lausanne, Switzerland · EPFL MSc</p>
+        <h1 id="hero-title">Data science.<br>Engineering.<br><em>Applied AI.</em></h1>
+        <p class="intro">I’m Seif Hamed. I turn complex datasets into useful applications, combining experimental rigour with hands-on software engineering.</p>
+        <p class="hero-detail">From agricultural emissions and environmental forecasting to deployed LLM systems: I care about making data useful, measurable and reliable.</p>
+        <div class="actions">
+          <a class="button" href="#work">Explore my work <span aria-hidden="true">↓</span></a>
+          <a class="text-link" href="https://www.linkedin.com/in/seif-hamed-a9ba30231/">Connect on LinkedIn ↗</a>
         </div>
-        <div class="hero-heading">
-          <h1 id="project-title"><span class="title-line">World</span><span class="title-line">Population</span><span class="title-line">Explorer.</span></h1>
-          <div class="hero-intro">
-            <p class="lead">From public data to a globe and AI-assisted analysis.</p>
-            <p class="support">An interactive population globe and an experimental AI Data Analyst, deployed together on AWS Lambda. Explore country histories or ask questions about World Bank indicators, then inspect the available results and SQL.</p>
-            <div class="actions">
-              <a class="button" href="https://kgywd5fzmf347xiiw2rlz73hm40eiyby.lambda-url.eu-north-1.on.aws/" target="_blank" rel="noopener noreferrer">Open globe &amp; AI analyst ↗</a>
-              <a class="link" href="https://github.com/Seif-Wessam/world-population-interactive-visualisation" target="_blank" rel="noopener noreferrer">Read the code ↗</a>
-            </div>
-          </div>
+      </div>
+      <aside class="hero-feature" aria-label="Featured application">
+        <div class="feature-header"><span>Featured independent project</span><span class="live"><span aria-hidden="true"></span> Public demo</span></div>
+        <a class="feature-image" href="world-population.html">
+          <img src="assets/world-population-explorer-screenshot.png" alt="World Population Explorer dashboard with an interactive globe and Egypt’s population history." width="1893" height="1005" fetchpriority="high">
+        </a>
+        <div class="feature-text">
+          <h2>World Population Explorer<br>&amp; AI Data Analyst</h2>
+          <p>Natural-language analysis of World Bank data, backed by validated SQL and a serverless data pipeline.</p>
+          <a class="light-link" href="world-population.html">Explore the engineering case study ↗</a>
         </div>
-        <figure class="project-figure">
-          <a class="project-image-link" href="assets/world-population-explorer-screenshot.png" target="_blank" rel="noopener noreferrer" aria-label="Open full-size screenshot of the World Population Explorer dashboard">
-            <img class="project-image" src="assets/world-population-explorer-screenshot.png" alt="Actual World Population Explorer dashboard. The population globe is on the left; Egypt is selected with its latest population and historical line chart on the right." width="1893" height="1005" fetchpriority="high">
-          </a>
-          <figcaption class="figure-caption"><span>FIG. 01 — Population globe view, with Egypt selected</span><span>Actual application screenshot · Click to enlarge</span></figcaption>
-        </figure>
-        <div class="readout" aria-label="What the application does">
-          <div class="readout-item"><span class="number">01</span><div><strong>Explore spatially</strong><span>Rotate the globe and inspect population estimates.</span></div></div>
-          <div class="readout-item"><span class="number">02</span><div><strong>Read country histories</strong><span>Inspect available yearly observations back to 1970.</span></div></div>
-          <div class="readout-item"><span class="number">03</span><div><strong>Ask the AI analyst</strong><span>Explore World Bank indicators with answers, results and SQL.</span></div></div>
-        </div>
-      </section>
+      </aside>
+    </section>
+    <div class="wrap evidence" aria-label="Selected measured outcomes">
+      <div><strong>~2 min <span>→</span> 0.1 s</strong><p>Per-farm GHG assessment workflow · Nestlé Research</p></div>
+      <div><strong>10,000+</strong><p>Robotic-component records processed · Brave New Tools</p></div>
+      <div><strong>39.8%</strong><p>Lower mean local pipeline latency after SQL routing · independent benchmark</p></div>
     </div>
 
-    <section class="section" id="story" aria-labelledby="story-title">
-      <div class="page">
-        <div class="section-head">
-          <p class="section-num">01 / The problem</p>
-          <div>
-            <h2 id="story-title">Public data is available.<br>Exploration is another problem.</h2>
-          </div>
-        </div>
-        <div class="overview">
-          <p class="small-label overview-label">The work</p>
-          <div class="overview-body">
-            <p>The World Bank publishes population observations through an API. Building an explorable interface requires more than plotting those numbers: the records need to be collected, matched to economy metadata, checked and made available to a web application.</p>
-            <p>I built a separation between data ingestion and interactive serving. The ingestion process prepares a reusable dataset in S3; the dashboard loads it on demand and caches it for globe interactions. The AI analyst separately discovers and retrieves Data360 indicators, then uses guarded SQL in DuckDB to support its answers.</p>
-          </div>
-        </div>
+    <section class="section wrap" id="experience" aria-labelledby="experience-title">
+      <div class="section-heading"><p class="eyebrow">Professional experience</p><h2 id="experience-title">Real-world problems, <em>real implementations.</em></h2><p>Working across research, industry and engineering, with an emphasis on practical tools and measurable outcomes.</p></div>
+      <div class="experience-list">
+        <article class="job">
+          <div class="job-meta"><time>Apr – Oct 2026</time><span>Lausanne, Switzerland</span></div>
+          <div><h3>Nestlé Research</h3><p class="role">Data Scientist</p></div>
+          <div><p>Built a Dash application for farm-level greenhouse-gas assessment, integrating an external calculation API and automating data preparation. Applied experimental design and sensitivity analysis to agricultural emissions.</p><p class="outcome">~2 minutes to 0.1 seconds per farm assessment.</p><p class="tags">Python · Dash · API integration · Experimental design</p></div>
+        </article>
+        <article class="job">
+          <div class="job-meta"><time>Aug 2025 – Jan 2026</time><span>Le Mont-sur-Lausanne, Switzerland</span></div>
+          <div><h3>Hydrique Ingénieurs</h3><p class="role">Data Scientist</p></div>
+          <div><p>Developed rainfall nowcasting workflows using Swiss weather radar, gauges and numerical forecasts. Evaluated precipitation and rainfall–runoff models to inform operational thresholds.</p><p class="outcome">Systematic forecast and hydrological model comparisons.</p><p class="tags">Python · C# · Geospatial data · Forecast evaluation</p></div>
+        </article>
+        <article class="job">
+          <div class="job-meta"><time>Jul – Sep 2025</time><span>Saanen, Switzerland</span></div>
+          <div><h3>Brave New Tools</h3><p class="role">Data Scientist / Data Engineer</p></div>
+          <div><p>Built an extraction and ingestion pipeline for robotic-component data, combining automated collection, LLM-based taxonomy classification, structured JSON transformation and database ingestion.</p><p class="outcome">More than 10,000 component records processed.</p><p class="tags">Playwright · OpenAI API · MariaDB · AWS Lambda</p></div>
+        </article>
+        <article class="job">
+          <div class="job-meta"><time>Feb – Aug 2025</time><span>Cheseaux-sur-Lausanne, Switzerland</span></div>
+          <div><h3>Kudelski Group</h3><p class="role">Data Scientist &amp; ML Engineer</p></div>
+          <div><p>Developed a Vision Transformer-based insect counter, investigated soil-type classification and designed laboratory experiments to benchmark agricultural sensors.</p><p class="outcome">Sensor selection supported by measured accuracy and experimental analysis.</p><p class="tags">Computer vision · PyTorch · Sensor data · DoE</p></div>
+        </article>
+        <article class="job">
+          <div class="job-meta"><time>Feb – Jul 2024</time><span>Zürich, Switzerland</span></div>
+          <div><h3>Vuna Nexus</h3><p class="role">Data Scientist</p></div>
+          <div><p>Replaced manual multi-file processing with direct database queries and incremental updates. Analysed four years of reactor data to investigate potential early-warning signals.</p><p class="outcome">Identified an approximately 50-minute pH-to-nitrite lag; a candidate signal, not a validated alert.</p><p class="tags">Python · InfluxDB · Time-series analysis</p></div>
+        </article>
+        <article class="job">
+          <div class="job-meta"><time>Jul – Sep 2023</time><span>Renens, Switzerland</span></div>
+          <div><h3>Gruner</h3><p class="role">GIS &amp; Environmental Data</p></div>
+          <div><p>Verified drainage networks against terrain elevations, carried out GNSS surveys and standardised geospatial cleaning and verification workflows.</p><p class="outcome">Created a QGIS atlas covering roughly 100 hydraulic structures.</p><p class="tags">QGIS · GNSS · Spatial data quality</p></div>
+        </article>
       </div>
     </section>
 
-    <section class="section" id="system" aria-labelledby="system-title">
-      <div class="page">
-        <div class="section-head">
-          <p class="section-num">02 / The system</p>
-          <div><h2 id="system-title">A population pipeline.<br>A separate analytical workflow.</h2><p>The ingestion Lambda and dashboard Lambda have different jobs. S3 sits between them as the handoff point, so population ingestion does not run during globe interactions. AI questions use live Data360 retrieval within the dashboard application.</p></div>
-        </div>
-        <div class="architecture" role="group" aria-label="Data flow from World Bank through ingestion Lambda, Amazon S3, dashboard Lambda and browser">
-          <div class="arch-top"><strong>Data and serving path</strong><span class="diagram-note">Simplified architecture · Not to scale</span></div>
+    <section class="work-section" id="work" aria-labelledby="work-title">
+      <div class="wrap">
+        <div class="section-heading"><p class="eyebrow">Selected projects</p><h2 id="work-title">From prototype to <em>public deployment.</em></h2><p>Independent development and academic machine-learning research.</p></div>
+        <article class="flagship">
+          <div class="flagship-copy">
+            <p class="eyebrow">Independent project · 2026–present</p>
+            <h3>World Population Explorer &amp; AI Data Analyst</h3>
+            <p>Explore historical population data on an interactive globe, or ask questions about World Bank indicators in natural language. The model interprets and proposes; Python validates; DuckDB calculates.</p>
+            <div class="actions"><a class="button" href="https://kgywd5fzmf347xiiw2rlz73hm40eiyby.lambda-url.eu-north-1.on.aws/">Launch live application ↗</a><a class="text-link" href="world-population.html">Full case study ↗</a></div>
+            <p class="tags">Python · SQL · Dash · DuckDB · MCP · Docker · AWS</p>
+          </div>
+          <a class="flagship-image" href="world-population.html"><img src="assets/world-population-explorer-screenshot.png" alt="Actual interactive population dashboard, showing a globe and country-level historical line chart." width="1893" height="1005" loading="lazy"></a>
+        </article>
+        <div class="pipeline-panel">
+          <div><p class="eyebrow">System design</p><h3>Grounding answers in data.</h3><p>Explore each stage of the analytical workflow.</p></div>
           <div class="pipeline">
-            <div class="stage data"><span class="stage-id mono">INPUT / 01</span><strong>World Bank API</strong><p>Population series + economy metadata</p></div>
-            <div class="stage"><span class="stage-id mono">PROCESS / 02</span><strong>Ingestion Lambda</strong><p>Fetch, enrich, verify records</p></div>
-            <div class="stage storage"><span class="stage-id mono">STORE / 03</span><strong>Amazon S3</strong><p>Prepared JSON snapshot</p></div>
-            <div class="stage"><span class="stage-id mono">SERVE / 04</span><strong>Dashboard Lambda</strong><p>Load on demand; cache per process</p></div>
-            <div class="stage output"><span class="stage-id mono">OUTPUT / 05</span><strong>Visitor's browser</strong><p>Dash + Plotly interactions</p></div>
+            <details open><summary>01 <strong>Understand</strong></summary><p>Classify question scope and extract structured analytical requirements.</p></details>
+            <details><summary>02 <strong>Discover</strong></summary><p>Find relevant World Bank Data360 indicators through MCP, then validate selections.</p></details>
+            <details><summary>03 <strong>Calculate</strong></summary><p>Normalize retrieved observations and execute validated read-only SQL in DuckDB.</p></details>
+            <details><summary>04 <strong>Explain</strong></summary><p>Generate an answer with available query results, SQL and indicator metadata. Explanations still require verification.</p></details>
           </div>
-          <div class="runtime">
-            <div class="small-label">How web requests reach Dash</div>
-            <div class="text">Browser ↔ Lambda Function URL ↔ Lambda Web Adapter ↔ Gunicorn ↔ Dash / Flask. Population callbacks load the dataset on a cache miss and otherwise reuse the process-local DataFrame. The initial interface includes loading feedback and retrieval retry controls.</div>
+          <a class="text-link" href="world-population.html#system">View full architecture ↗</a>
+        </div>
+        <section class="benchmark" aria-labelledby="benchmark-title">
+          <div class="benchmark-intro"><p class="eyebrow">Evaluation &amp; reliability</p><h3 id="benchmark-title">Measure before optimising.</h3><p>Model selection and prompt changes are assessed against controlled benchmarks rather than intuition.</p><a class="text-link" href="https://github.com/Seif-Wessam/world-population-interactive-visualisation/tree/main/agentic_framework/evaluation">Explore evaluation code ↗</a></div>
+          <div class="benchmark-data">
+            <p class="benchmark-label">Revised specialised-model SQL benchmark</p>
+            <div class="metric"><span>Reviewed correctness</span><strong>94%</strong><div class="track"><div style="width:94%"></div></div></div>
+            <div class="metric"><span>Execution success</span><strong>98%</strong><div class="track"><div style="width:98%"></div></div></div>
+            <div class="benchmark-bottom"><div><strong>540</strong><span>Earlier SQL evaluation attempts across six LLMs</span></div><div><strong>39.8%</strong><span>Lower mean local pipeline latency after SQL routing</span></div></div>
+            <p class="benchmark-label decomposition-label">Question decomposition · 50-question benchmark</p>
+            <div class="metric"><span>Exact requirement matches</span><strong>39/50</strong><div class="track"><div style="width:78%"></div></div></div>
+            <p class="benchmark-note">Revised 235B prompt; 50/50 provisional semantic matches are not independently validated. Distinct local experiments, not guaranteed production accuracy or latency. See the repository for implementation and evaluation methods.</p>
           </div>
-          <div class="runtime">
-            <div class="small-label">AI analysis workflow</div>
-            <div class="text">A question is classified by scope, then Qwen discovers indicators through World Bank Data360 MCP. Python validates and normalizes retrieved observations; guarded DuckDB queries produce evidence for a bounded analysis loop and a model-written answer. Partial requests show which analytical portion was processed. <a href="https://github.com/Seif-Wessam/world-population-interactive-visualisation/blob/main/agentic_framework/README.md" target="_blank" rel="noopener noreferrer">Agent architecture and limitations ↗</a></div>
-          </div>
-          <div class="release">
-            <span class="small-label">Build and release</span>
-            <span class="path">GitHub Actions</span><span class="arrow">→</span>
-            <span class="path">Docker image</span><span class="arrow">→</span>
-            <span class="path">Amazon ECR</span><span class="arrow">→</span>
-            <span class="path">AWS Lambda</span>
-          </div>
-          <div class="arch-foot"><p>Image builds are automated; updating the dashboard Lambda to the latest image remains manual.</p><a class="link" href="https://github.com/Seif-Wessam/world-population-interactive-visualisation#architecture" target="_blank" rel="noopener noreferrer">Full architecture in README ↗</a></div>
+        </section>
+        <div class="research-grid">
+          <article class="research-card">
+            <p class="eyebrow">Computer vision · Academic project</p>
+            <h3>Remote sensing segmentation</h3>
+            <p>Compared CNN, Vision Transformer and hybrid model architectures for semantic segmentation of aerial imagery on the SAMRS dataset.</p>
+            <p class="tags">CNN · U-Net · ViT · mIoU</p>
+            <a class="text-link" href="https://github.com/Seif-Wessam/SAMRS-using-ViTs-and-CNNs">Browse repository ↗</a>
+          </article>
+          <article class="research-card">
+            <p class="eyebrow">Deep learning · Academic project</p>
+            <h3>Temporal change detection</h3>
+            <p>Investigated Siamese architectures for detecting change between satellite image pairs, including curriculum learning and evaluation under severe class imbalance.</p>
+            <p class="tags">PyTorch · Remote sensing · Model evaluation</p>
+          </article>
+          <article class="research-card">
+            <p class="eyebrow">3D machine learning · Academic project</p>
+            <h3>LiDAR patch matching</h3>
+            <p>Explored representation learning for overlapping point-cloud patches using a PointNet autoencoder, reconstruction loss and latent-space alignment.</p>
+            <p class="tags">PointNet · Autoencoders · Point clouds</p>
+          </article>
         </div>
       </div>
     </section>
 
-    <section class="section" id="decisions" aria-labelledby="decisions-title">
-      <div class="page">
-        <div class="section-head">
-          <p class="section-num">03 / Engineering notes</p>
-          <div><h2 id="decisions-title">The choices behind<br>the interface.</h2><p>These are the details that shaped the project more than the visual styling.</p></div>
+    <section class="section wrap" id="skills" aria-labelledby="skills-title">
+      <div class="section-heading"><p class="eyebrow">Tools &amp; education</p><h2 id="skills-title">Research rigour. <em>Engineering practice.</em></h2></div>
+      <div class="skills-layout">
+        <div class="education">
+          <h3>EPFL</h3><p>École polytechnique fédérale de Lausanne</p>
+          <div><strong>MSc · 2023–2026</strong><span>Data Sciences, Environmental Sensing and Computation</span></div>
+          <div><strong>BSc · 2020–2023</strong><span>Environmental Engineering</span></div>
+          <p class="language">French · English · Arabic (fluent)</p>
         </div>
-        <div class="decision-table">
-          <article class="decision"><span class="id">D/01</span><h3>Prepare once, explore repeatedly.</h3><p>The interface loads before population retrieval. The first data request reads S3 and caches the prepared DataFrame for later interactions. <strong>Tradeoff:</strong> warm processes can retain an older snapshot; automatic refresh is not implemented.</p></article>
-          <article class="decision"><span class="id">D/02</span><h3>Don't confuse missing with zero.</h3><p>Unreported population values stay <code>null</code>. Aggregate groups are identified separately from individual economies, and the map uses a logarithmic Viridis scale. <strong>Why:</strong> visual clarity shouldn't erase the underlying meaning of the data.</p></article>
-          <article class="decision"><span class="id">D/03</span><h3>Check that extraction is complete.</h3><p>The ingestion code follows API pagination and compares collected record counts against the totals reported by the API. <strong>Limit:</strong> completeness checks do not guarantee that every individual observation is correct.</p></article>
-          <article class="decision"><span class="id">D/04</span><h3>Keep ingestion and serving separate.</h3><p>Two Lambda functions, each packaged in a Docker image, handle different workloads. GitHub Actions builds and publishes the images to ECR. <strong>Tradeoff:</strong> an explicit deployment process, with some release steps still manual.</p></article>
-        </div>
-        <div class="note-grid">
-          <div><span class="small-label">Model proposes, Python validates</span><p>The model interprets questions and proposes SQL. Python checks requirements, source identifiers and supported SQL before DuckDB calculates results. The interface preserves the first successful query; follow-up queries may also inform the answer. These checks do not guarantee that every statement in the explanation is correct.</p></div>
-          <div><span class="small-label">Experimental public deployment</span><p>Both tabs are deployed and under active development. Cold starts, external service availability and long-running analysis can affect the experience. Agent cache reuse, authentication and per-user quotas remain future work. Review AI explanations against the available results and source metadata.</p></div>
-          <div><span class="small-label">Data interpretation</span><p>The World Bank's term “economy” includes territories as well as sovereign states. The latest reported observation for a selected economy can differ from the year represented on the globe.</p></div>
-          <div><span class="small-label">See it work</span><p>The <a href="https://github.com/user-attachments/assets/b9c95f83-1d33-4023-b44e-0b4245502bc6" target="_blank" rel="noopener noreferrer">recorded demonstration ↗</a> shows the deployed application. The <a href="https://github.com/Seif-Wessam/world-population-interactive-visualisation" target="_blank" rel="noopener noreferrer">repository ↗</a> includes the ingestion code, dashboard and deployment workflows.</p></div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" id="progress" aria-labelledby="progress-title">
-      <div class="page">
-        <div class="section-head">
-          <p class="section-num">04 / Development record</p>
-          <div><h2 id="progress-title">Deployed is a milestone,<br>not the end of the project.</h2><p>A practical distinction between what can be used today, what I'm building now and what is still on the list.</p></div>
-        </div>
-        <div class="timeline">
-          <article class="milestone"><span class="status">01 / Deployed</span><h3>Population explorer</h3><p>World Bank ingestion, S3 data publication, interactive globe, country history, a public Lambda-hosted app and container build workflows.</p></article>
-          <article class="milestone"><span class="status developing">02 / Deployed · Experimental</span><h3>AI Data Analyst</h3><p>Scope classification, Data360 indicator discovery, retrieval, guarded DuckDB queries and model-written answers are available in the public app. Results, SQL and selected indicator metadata help users inspect the analysis.</p></article>
-          <article class="milestone"><span class="status planned">03 / Planned</span><h3>Operational refinement</h3><p>Automatic data refresh, agent cache reuse, broader evaluation, complete query-evidence display, stronger usage controls and automated dashboard image updates.</p></article>
+        <div class="skills-grid">
+          <div><h3>Data engineering</h3><p>Python, SQL, pandas, NumPy, REST APIs, data validation, DuckDB</p></div>
+          <div><h3>Applied AI &amp; ML</h3><p>LLM orchestration, MCP, model routing, prompt evaluation, PyTorch, scikit-learn</p></div>
+          <div><h3>Analysis &amp; visualisation</h3><p>Experimental design, sensitivity analysis, Excel, Dash, Plotly</p></div>
+          <div><h3>Cloud &amp; software</h3><p>AWS Lambda, S3, ECR, Docker, GitHub Actions, pytest, Django</p></div>
+          <div><h3>Geospatial analytics</h3><p>QGIS, GeoPandas, remote sensing, spatial data quality</p></div>
+          <div><h3>Ways of working</h3><p>Benchmarking, reproducibility, user-focused development, technical communication</p></div>
         </div>
       </div>
     </section>
-
-    <section class="closing" aria-labelledby="closing-title">
-      <div class="page closing-inner"><div><p class="kicker">Explore the work</p><h2 id="closing-title">A working interface.<br>And the engineering behind it.</h2></div><a class="button" href="https://kgywd5fzmf347xiiw2rlz73hm40eiyby.lambda-url.eu-north-1.on.aws/" target="_blank" rel="noopener noreferrer">Launch application ↗</a></div>
+    <section class="contact" id="contact" aria-labelledby="contact-title">
+      <div class="wrap contact-inner"><div><p class="eyebrow">Get in touch</p><h2 id="contact-title">Let's build something useful.</h2><p>I'm interested in roles combining data, applied AI and engineering with practical problems and collaboration.</p></div><div class="contact-links"><a class="button" href="mailto:seifhamedw@gmail.com">Email me ↗</a><a href="https://www.linkedin.com/in/seif-hamed-a9ba30231/">LinkedIn ↗</a><a href="https://github.com/Seif-Wessam">GitHub ↗</a></div></div>
     </section>
   </main>
-
-  <footer class="footer">
-    <div class="page">
-      <div class="footer-inner">
-        <p class="foot-note">Source: World Bank Indicators API, <a href="https://data.worldbank.org/indicator/SP.POP.TOTL" target="_blank" rel="noopener noreferrer">Population, total (SP.POP.TOTL)</a>. Available observations extend back to 1970. Individual economies are shown; aggregate groups are excluded from the map. No missing observations are interpreted as zero. The AI analyst retrieves indicators separately through <a href="https://worldbank.github.io/data360-mcp/" target="_blank" rel="noopener noreferrer">World Bank Data360 MCP</a>; dataset definitions and revisions can differ.</p>
-        <nav class="footlinks" aria-label="Further links">
-          <a href="https://github.com/Seif-Wessam/world-population-interactive-visualisation" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
-          <a href="https://www.linkedin.com/posts/seif-hamed-a9ba30231_dataengineering-python-aws-ugcPost-7524431438172319747-Fzm6/" target="_blank" rel="noopener noreferrer">Milestone post ↗</a>
-          <a href="https://datahelpdesk.worldbank.org/knowledgebase/topics/125589-developer-information" target="_blank" rel="noopener noreferrer">World Bank API ↗</a>
-          <a href="#top">Back to top ↑</a>
-        </nav>
-      </div>
-      <p class="credit">© 2026 Seif Hamed · Designed as a project case study · HTML &amp; CSS</p>
-    </div>
-  </footer>
+  <footer class="wrap footer"><span>© 2026 Seif Hamed</span><a href="#top">Back to top ↑</a></footer>
 </body>
 </html>
-
